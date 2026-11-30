@@ -1333,20 +1333,109 @@
       },
       "CiscShippingMethodSettingsRequest": {
         "description": "Settings of a shipping method with the module `cisc`, which requests its shipping labels from a carrier integration service. They replace the stored settings as a whole: a part left out is stored as not set.",
-        "required": [
-          "carrier",
-          "parcel"
-        ],
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/CiscShippingMethodSettingsUpdateRequest"
+          },
+          {
+            "required": [
+              "carrier",
+              "parcel"
+            ],
+            "properties": {
+              "carrier": {
+                "required": [
+                  "serviceUrl",
+                  "id",
+                  "credentials",
+                  "product",
+                  "shipmentType"
+                ],
+                "properties": {
+                  "product": {
+                    "required": [
+                      "id"
+                    ]
+                  }
+                },
+                "type": "object"
+              },
+              "sender": {
+                "required": [
+                  "name",
+                  "address",
+                  "city",
+                  "zip",
+                  "country"
+                ]
+              },
+              "parcel": {
+                "required": [
+                  "minimumWeight"
+                ],
+                "properties": {
+                  "minimumWeight": {
+                    "required": [
+                      "value",
+                      "unit"
+                    ]
+                  },
+                  "defaultDimensions": {
+                    "required": [
+                      "length",
+                      "width",
+                      "height"
+                    ],
+                    "properties": {
+                      "length": {
+                        "required": [
+                          "value",
+                          "unit"
+                        ]
+                      },
+                      "width": {
+                        "required": [
+                          "value",
+                          "unit"
+                        ]
+                      },
+                      "height": {
+                        "required": [
+                          "value",
+                          "unit"
+                        ]
+                      }
+                    },
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              },
+              "label": {
+                "required": [
+                  "type",
+                  "size",
+                  "orientation"
+                ]
+              },
+              "insurance": {
+                "required": [
+                  "available"
+                ]
+              }
+            },
+            "type": "object"
+          }
+        ]
+      },
+      "CiscShippingMethodSettingsUpdateRequest": {
+        "description": "Changes to the settings of a shipping method with the module `cisc`, which requests its shipping labels from a carrier integration service. Only what is sent changes: a field left out keeps its stored value, and an object sent in part keeps the fields it leaves out. `carrier.credentials`, `carrier.product.options` and `carrier.product.optionDefinitions` are replaced as a whole when sent; credentials left out stay as stored. `carrier.serviceUrl` is taken only together with `carrier.credentials`, and `carrier.product.id` only together with `carrier.product.optionDefinitions`.",
         "properties": {
           "carrier": {
             "description": "Carrier integration service the shipping labels are requested from, and the shipping product they are created for.",
-            "required": [
-              "serviceUrl",
-              "id",
-              "credentials",
-              "product",
-              "shipmentType"
-            ],
             "properties": {
               "serviceUrl": {
                 "description": "Base URL of the carrier integration service, starting with `http://` or `https://`.",
@@ -1463,9 +1552,6 @@
               },
               "product": {
                 "description": "Shipping product of the carrier, a specific service the carrier offers.",
-                "required": [
-                  "id"
-                ],
                 "properties": {
                   "id": {
                     "description": "Identifier of the shipping product at the carrier integration service.",
@@ -1637,14 +1723,7 @@
             "type": "object"
           },
           "sender": {
-            "description": "Sender address sent to the carrier with shipping labels for deliveries; a return label carries the customer as its sender instead. Leave it out or send null to store none: shipping labels for deliveries then carry an empty sender, and where a label request carries customs data, such as the declared value and export declarations, it carries them for every parcel, because without a sender country no parcel counts as domestic.",
-            "required": [
-              "name",
-              "address",
-              "city",
-              "zip",
-              "country"
-            ],
+            "description": "Sender address sent to the carrier with shipping labels for deliveries; a return label carries the customer as its sender instead. Send null to store none: shipping labels for deliveries then carry an empty sender, and where a label request carries customs data, such as the declared value and export declarations, it carries them for every parcel, because without a sender country no parcel counts as domestic.",
             "properties": {
               "name": {
                 "description": "Name of the sender, usually the company.",
@@ -1711,24 +1790,12 @@
           },
           "parcel": {
             "description": "Defaults for the parcels shipped with this shipping method.",
-            "required": [
-              "minimumWeight"
-            ],
             "properties": {
               "defaultDimensions": {
-                "description": "Dimensions sent for a parcel whose own dimensions are not known. Leave it out or send null to store none.",
-                "required": [
-                  "length",
-                  "width",
-                  "height"
-                ],
+                "description": "Dimensions sent for a parcel whose own dimensions are not known. Send null to store none.",
                 "properties": {
                   "length": {
                     "description": "Length of the parcel.",
-                    "required": [
-                      "value",
-                      "unit"
-                    ],
                     "properties": {
                       "value": {
                         "description": "Length in `unit`.",
@@ -1749,10 +1816,6 @@
                   },
                   "width": {
                     "description": "Width of the parcel.",
-                    "required": [
-                      "value",
-                      "unit"
-                    ],
                     "properties": {
                       "value": {
                         "description": "Width in `unit`.",
@@ -1773,10 +1836,6 @@
                   },
                   "height": {
                     "description": "Height of the parcel.",
-                    "required": [
-                      "value",
-                      "unit"
-                    ],
                     "properties": {
                       "value": {
                         "description": "Height in `unit`.",
@@ -1803,10 +1862,6 @@
               },
               "minimumWeight": {
                 "description": "Minimum parcel weight: a parcel that weighs less is sent to the carrier with this weight.",
-                "required": [
-                  "value",
-                  "unit"
-                ],
                 "properties": {
                   "value": {
                     "description": "Weight in `unit`.",
@@ -1837,12 +1892,7 @@
             "example": "Order {AUFTRAG}"
           },
           "label": {
-            "description": "Format of the shipping labels. Leave it out or send null to store none.",
-            "required": [
-              "type",
-              "size",
-              "orientation"
-            ],
+            "description": "Format of the shipping labels. Send null to store none.",
             "properties": {
               "type": {
                 "description": "File format.",
@@ -1876,10 +1926,7 @@
             ]
           },
           "insurance": {
-            "description": "Insurance of the shipments. Leaving it out stores that a shipment cannot be insured.",
-            "required": [
-              "available"
-            ],
+            "description": "Insurance of the shipments. While none is stored, a shipment cannot be insured.",
             "properties": {
               "available": {
                 "description": "Whether a shipment can be insured when its shipping label is created.",
@@ -6489,6 +6536,100 @@
             "type": "string",
             "maxLength": 255,
             "example": "Package damaged, contents need to be re-checked"
+          }
+        },
+        "type": "object"
+      },
+      "CreateShippingMethodRequest": {
+        "description": "A new shipping method. Its `type` is assigned by Xentral; `supportsDeliveries` and `supportsReturns` follow from the settings.",
+        "required": [
+          "name",
+          "module",
+          "settings"
+        ],
+        "properties": {
+          "name": {
+            "description": "Name of the shipping method as shown in Xentral.",
+            "type": "string",
+            "maxLength": 255,
+            "example": "GLS"
+          },
+          "module": {
+            "description": "Carrier integration the shipping method creates shipping labels with. Only `cisc`, a carrier integration service, can be set up through the API.",
+            "type": "string",
+            "enum": [
+              "cisc"
+            ],
+            "example": "cisc"
+          },
+          "isActive": {
+            "description": "Whether the shipping method is active. Only active shipping methods can be selected in sales orders, delivery notes and the shipping centre. Defaults to true.",
+            "type": "boolean",
+            "example": true
+          },
+          "project": {
+            "description": "Project the shipping method is limited to. Leave it out or send null for a shipping method that applies to every project.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ProjectReferenceData"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "shippingLabelPrinter": {
+            "description": "Printer shipping labels are printed on by default. Leave it out or send null for none.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PrinterReferenceData"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "exportDocumentPrinter": {
+            "description": "Printer customs documents (CN23) for international shipments are printed on by default. Leave it out or send null for none.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PrinterReferenceData"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "shippingEmail": {
+            "description": "Which shipping notification is emailed to the customer once the shipment is on its way. `projectDefault` follows the logistics settings of the project, `none` sends no notification, and `customTextTemplate` sends the text template in `textTemplate`; without a template the project settings apply. Defaults to `projectDefault`.",
+            "type": "string",
+            "enum": [
+              "projectDefault",
+              "none",
+              "customTextTemplate"
+            ],
+            "example": "customTextTemplate"
+          },
+          "textTemplate": {
+            "description": "Text template sent as the shipping notification. Only taken together with `shippingEmail` `customTextTemplate`.",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "description": "ID of the text template.",
+                "type": "string",
+                "example": "12"
+              }
+            },
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "settings": {
+            "$ref": "#/components/schemas/CiscShippingMethodSettingsRequest",
+            "description": "Complete settings of the carrier integration service, including the carrier credentials."
           }
         },
         "type": "object"
@@ -13285,6 +13426,101 @@
         },
         "type": "object"
       },
+      "LabelTemplate": {
+        "description": "A label template: the layout Xentral prints labels with, for example product or serial number labels.",
+        "required": [
+          "id",
+          "name",
+          "usage",
+          "isHidden",
+          "qualityControlAttributes"
+        ],
+        "properties": {
+          "id": {
+            "description": "Identifier of the label template.",
+            "type": "string",
+            "example": "12"
+          },
+          "name": {
+            "description": "Name of the label template as shown in Xentral.",
+            "type": "string",
+            "example": "Product label UDI"
+          },
+          "usage": {
+            "description": "What the label template is meant for. Product labels are printed with `product` templates and serial number labels with `serialNumber` templates; goods receipt offers both. `storageLocation` templates label storage locations, `twoLineLabel` templates print simple two-line labels, `pickingSticker` templates print picking stickers, `deliveryNoteLineItem` templates label delivery note line items, and the `multiOrderPicking…` templates are printed during multi-order picking. Null when no usage is set, and for a label template whose usage is none of these values.",
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "product",
+              "serialNumber",
+              "storageLocation",
+              "twoLineLabel",
+              "pickingSticker",
+              "deliveryNoteLineItem",
+              "multiOrderPickingProduct",
+              "multiOrderPickingDeliveryNote",
+              "multiOrderPickingSeparator"
+            ],
+            "example": "product"
+          },
+          "isHidden": {
+            "description": "Whether the label template is hidden. Hidden label templates are not offered for selection, for example in goods receipt, shipping and service orders.",
+            "type": "boolean",
+            "example": false
+          },
+          "qualityControlAttributes": {
+            "description": "Which batch, best-before date and serial number the label template prints. `required`: the template prints the value on every label, so a label printed without it is incomplete. `optional`: the template prints the value only when one is given. `notUsed`: the template does not print it.",
+            "required": [
+              "batch",
+              "bestBeforeDate",
+              "serialNumber"
+            ],
+            "properties": {
+              "batch": {
+                "description": "Whether the template prints a batch.",
+                "type": "string",
+                "enum": [
+                  "required",
+                  "optional",
+                  "notUsed"
+                ],
+                "example": "required"
+              },
+              "bestBeforeDate": {
+                "description": "Whether the template prints a best-before date.",
+                "type": "string",
+                "enum": [
+                  "required",
+                  "optional",
+                  "notUsed"
+                ],
+                "example": "required"
+              },
+              "serialNumber": {
+                "description": "Whether the template prints a serial number.",
+                "type": "string",
+                "enum": [
+                  "required",
+                  "optional",
+                  "notUsed"
+                ],
+                "example": "notUsed"
+              }
+            },
+            "type": "object",
+            "example": {
+              "batch": "required",
+              "bestBeforeDate": "required",
+              "serialNumber": "notUsed"
+            },
+            "additionalProperties": false
+          }
+        },
+        "type": "object",
+        "additionalProperties": false
+      },
       "LineItemBillOfMaterials": {
         "properties": {
           "parentLineItem": {
@@ -14713,6 +14949,109 @@
           }
         },
         "type": "object"
+      },
+      "Printer": {
+        "description": "A printer set up in Xentral: a device or service that documents and labels are printed on or sent to.",
+        "required": [
+          "id",
+          "name",
+          "designation",
+          "type",
+          "connection",
+          "isActive",
+          "useCase",
+          "printMethod",
+          "spooler"
+        ],
+        "properties": {
+          "id": {
+            "description": "Identifier of the printer.",
+            "type": "string",
+            "example": "3"
+          },
+          "name": {
+            "description": "Name or location of the printer as shown in Xentral, for example \"Shipping\".",
+            "type": "string",
+            "example": "Shipping"
+          },
+          "designation": {
+            "description": "Designation of the device or account behind the printer, for example its model.",
+            "type": "string",
+            "example": "Zebra ZD421"
+          },
+          "type": {
+            "description": "What the printer is set up for. `label` printers print labels from label templates, such as product labels. `general` printers receive documents and shipping labels as PDF; a `general` printer whose `connection` is `legacySpooler` also prints labels from label templates, as PDF. `fax` printers send faxes.",
+            "type": "string",
+            "enum": [
+              "general",
+              "fax",
+              "label"
+            ],
+            "example": "label"
+          },
+          "connection": {
+            "description": "Where Xentral sends the print jobs. `spooler`: the Xentral printer spooler app. `legacySpooler`: the earlier Xentral printer spooler. `adapterbox`: a Xentral adapter box. `commandLine`: a print command on the Xentral server. `download`: nothing is printed; the file is offered for download in Xentral. `email`: the file is sent by email. Printers with any other connection are not returned.",
+            "type": "string",
+            "enum": [
+              "spooler",
+              "legacySpooler",
+              "adapterbox",
+              "commandLine",
+              "download",
+              "email"
+            ],
+            "example": "spooler"
+          },
+          "isActive": {
+            "description": "Whether the printer is active. Xentral offers only active printers for printing.",
+            "type": "boolean",
+            "example": true
+          },
+          "useCase": {
+            "description": "What the printer was set up to print in shipping. `shippingLabels`: shipping labels. `shippingDocuments`: shipping documents such as delivery notes and invoices. `other`: anything else; a printer that was never given a use case reports `other`. Together with `printMethod` `location` it decides which printer at a location prints shipping labels and which prints shipping documents; otherwise it records the choice made when the printer was set up.",
+            "type": "string",
+            "enum": [
+              "shippingLabels",
+              "shippingDocuments",
+              "other"
+            ],
+            "example": "shippingLabels"
+          },
+          "printMethod": {
+            "description": "How Xentral picks the printer for its use case. `location`: by the location of the computer that prints, for example a packing station. `shippingMethod`, `project`, `user`: the printer was assigned to a shipping method, a project or a user when it was set up; that assignment is kept with the shipping method, project or user and can have changed since. `later`: no assignment was chosen when the printer was set up, as for every printer set up without that choice; it can still be assigned to a shipping method, a project or a user.",
+            "type": "string",
+            "enum": [
+              "shippingMethod",
+              "project",
+              "user",
+              "location",
+              "later"
+            ],
+            "example": "location"
+          },
+          "spooler": {
+            "description": "The installation of the Xentral printer spooler app that the printer is connected to. Set only when `connection` is `spooler` and the installation is still registered in Xentral, otherwise null.",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "description": "Identifier of the printer spooler app installation.",
+                "type": "string",
+                "example": "4"
+              }
+            },
+            "type": [
+              "object",
+              "null"
+            ],
+            "example": {
+              "id": "4"
+            }
+          }
+        },
+        "type": "object",
+        "additionalProperties": false
       },
       "PrinterReferenceData": {
         "required": [
@@ -25386,206 +25725,213 @@
           "preferredReturnShippingMethod",
           "settings"
         ],
-        "properties": {
-          "id": {
-            "description": "Identifier of the shipping method.",
-            "type": "string",
-            "example": "4"
-          },
-          "type": {
-            "description": "Key that online shops and sales platforms use to assign their shipping options to this shipping method. It is set when the shipping method is created and is not meant to change.",
-            "type": "string",
-            "example": "dhl_1"
-          },
-          "name": {
-            "description": "Name of the shipping method as shown in Xentral.",
-            "type": "string",
-            "example": "DHL Paket"
-          },
-          "module": {
-            "description": "Carrier integration the shipping method creates shipping labels with. `custom` is an integration added to this Xentral installation outside the standard set. Null when the shipping method has no integration, in which case Xentral creates no shipping labels for it.",
-            "type": [
-              "string",
-              "null"
-            ],
-            "enum": [
-              "addresslabel",
-              "amazonbuyshipping",
-              "amazonprime",
-              "cisc",
-              "dhl",
-              "dhlexpress",
-              "dhlreturn",
-              "dhlversenden",
-              "dpd",
-              "dpd_at",
-              "dpdapi",
-              "dpdesolutions",
-              "fedexapi",
-              "gls",
-              "glsapi",
-              "go",
-              "hermes",
-              "internetmarke",
-              "logoix",
-              "parcelone",
-              "postat",
-              "postch",
-              "selbstabholer",
-              "sendcloud",
-              "sevensenders",
-              "shipcloud",
-              "sonstiges",
-              "spedition",
-              "ups",
-              "ups_oauth",
-              "custom"
-            ],
-            "example": "glsapi"
-          },
-          "isActive": {
-            "description": "Whether the shipping method is active. Only active shipping methods can be selected in sales orders, delivery notes and the shipping centre.",
-            "type": "boolean",
-            "example": true
-          },
-          "project": {
-            "description": "Project the shipping method is limited to, for example a sales channel or a branch. Null when it applies to every project.",
-            "required": [
-              "id"
-            ],
-            "properties": {
-              "id": {
-                "type": "string",
-                "example": "1"
-              }
-            },
-            "type": [
-              "object",
-              "null"
-            ],
-            "example": {
-              "id": "1"
-            }
-          },
-          "shippingLabelPrinter": {
-            "description": "Printer shipping labels are printed on by default. Null when none is set.",
-            "required": [
-              "id"
-            ],
-            "properties": {
-              "id": {
-                "type": "string",
-                "example": "2"
-              }
-            },
-            "type": [
-              "object",
-              "null"
-            ],
-            "example": {
-              "id": "2"
-            }
-          },
-          "exportDocumentPrinter": {
-            "description": "Printer customs documents (CN23) for international shipments are printed on by default. Null when none is set.",
-            "required": [
-              "id"
-            ],
-            "properties": {
-              "id": {
-                "type": "string",
-                "example": "3"
-              }
-            },
-            "type": [
-              "object",
-              "null"
-            ],
-            "example": {
-              "id": "3"
-            }
-          },
-          "shippingEmail": {
-            "description": "Which shipping notification is emailed to the customer once the shipment is on its way. `projectDefault` follows the logistics settings of the project, `none` sends no notification, and `customTextTemplate` sends the text template in `textTemplate`; without a template the project settings apply.",
-            "type": "string",
-            "enum": [
-              "projectDefault",
-              "none",
-              "customTextTemplate"
-            ],
-            "example": "projectDefault"
-          },
-          "textTemplate": {
-            "description": "Text template sent as the shipping notification when `shippingEmail` is `customTextTemplate`. Null otherwise, and when no template is selected.",
-            "required": [
-              "id"
-            ],
-            "properties": {
-              "id": {
-                "type": "string",
-                "example": "12"
-              }
-            },
-            "type": [
-              "object",
-              "null"
-            ],
-            "example": {
-              "id": "12"
-            }
-          },
-          "skipPostageCheck": {
-            "description": "Whether the postage check is switched off for this shipping method. While it is on, a sales order with this shipping method is flagged when none of its line items is a postage product.",
-            "type": "boolean",
-            "example": false
-          },
-          "supportsDeliveries": {
-            "description": "Whether the shipping method can be used for deliveries, that is selected in sales orders, delivery notes and the shipping centre.",
-            "type": "boolean",
-            "example": true
-          },
-          "supportsReturns": {
-            "description": "Whether the shipping method can be used for returns.",
-            "type": "boolean",
-            "example": false
-          },
-          "preferredReturnShippingMethod": {
-            "description": "Shipping method preselected when a return is created manually for a sales order shipped with this shipping method. Null when none is set, and when that shipping method has been deleted or belongs to a project you cannot access.",
-            "required": [
-              "id"
-            ],
-            "properties": {
-              "id": {
-                "type": "string",
-                "example": "5"
-              }
-            },
-            "type": [
-              "object",
-              "null"
-            ],
-            "example": {
-              "id": "5"
-            }
-          },
-          "settings": {
-            "description": "Settings of the carrier integration in `module`, in the shape that module defines. Credentials are never returned. Null when the shipping method has no integration, or when the settings of its integration are not available through the API yet.",
-            "example": null,
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/GlsapiShippingMethodSettings"
-              },
-              {
-                "$ref": "#/components/schemas/CiscShippingMethodSettings"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
         "type": "object",
-        "additionalProperties": false
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/TimestampsResource"
+          },
+          {
+            "properties": {
+              "id": {
+                "description": "Identifier of the shipping method.",
+                "type": "string",
+                "example": "4"
+              },
+              "type": {
+                "description": "Key that online shops and sales platforms use to assign their shipping options to this shipping method. It is set when the shipping method is created and is not meant to change.",
+                "type": "string",
+                "example": "dhl_1"
+              },
+              "name": {
+                "description": "Name of the shipping method as shown in Xentral.",
+                "type": "string",
+                "example": "DHL Paket"
+              },
+              "module": {
+                "description": "Carrier integration the shipping method creates shipping labels with. `custom` is an integration added to this Xentral installation outside the standard set. Null when the shipping method has no integration, in which case Xentral creates no shipping labels for it.",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "addresslabel",
+                  "amazonbuyshipping",
+                  "amazonprime",
+                  "cisc",
+                  "dhl",
+                  "dhlexpress",
+                  "dhlreturn",
+                  "dhlversenden",
+                  "dpd",
+                  "dpd_at",
+                  "dpdapi",
+                  "dpdesolutions",
+                  "fedexapi",
+                  "gls",
+                  "glsapi",
+                  "go",
+                  "hermes",
+                  "internetmarke",
+                  "logoix",
+                  "parcelone",
+                  "postat",
+                  "postch",
+                  "selbstabholer",
+                  "sendcloud",
+                  "sevensenders",
+                  "shipcloud",
+                  "sonstiges",
+                  "spedition",
+                  "ups",
+                  "ups_oauth",
+                  "custom"
+                ],
+                "example": "glsapi"
+              },
+              "isActive": {
+                "description": "Whether the shipping method is active. Only active shipping methods can be selected in sales orders, delivery notes and the shipping centre.",
+                "type": "boolean",
+                "example": true
+              },
+              "project": {
+                "description": "Project the shipping method is limited to, for example a sales channel or a branch. Null when it applies to every project.",
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "example": "1"
+                  }
+                },
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "example": {
+                  "id": "1"
+                }
+              },
+              "shippingLabelPrinter": {
+                "description": "Printer shipping labels are printed on by default. Null when none is set.",
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "example": "2"
+                  }
+                },
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "example": {
+                  "id": "2"
+                }
+              },
+              "exportDocumentPrinter": {
+                "description": "Printer customs documents (CN23) for international shipments are printed on by default. Null when none is set.",
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "example": "3"
+                  }
+                },
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "example": {
+                  "id": "3"
+                }
+              },
+              "shippingEmail": {
+                "description": "Which shipping notification is emailed to the customer once the shipment is on its way. `projectDefault` follows the logistics settings of the project, `none` sends no notification, and `customTextTemplate` sends the text template in `textTemplate`; without a template the project settings apply.",
+                "type": "string",
+                "enum": [
+                  "projectDefault",
+                  "none",
+                  "customTextTemplate"
+                ],
+                "example": "projectDefault"
+              },
+              "textTemplate": {
+                "description": "Text template sent as the shipping notification when `shippingEmail` is `customTextTemplate`. Null otherwise, and when no template is selected.",
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "example": "12"
+                  }
+                },
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "example": {
+                  "id": "12"
+                }
+              },
+              "skipPostageCheck": {
+                "description": "Whether the postage check is switched off for this shipping method. While it is on, a sales order with this shipping method is flagged when none of its line items is a postage product.",
+                "type": "boolean",
+                "example": false
+              },
+              "supportsDeliveries": {
+                "description": "Whether the shipping method can be used for deliveries, that is selected in sales orders, delivery notes and the shipping centre.",
+                "type": "boolean",
+                "example": true
+              },
+              "supportsReturns": {
+                "description": "Whether the shipping method can be used for returns.",
+                "type": "boolean",
+                "example": false
+              },
+              "preferredReturnShippingMethod": {
+                "description": "Shipping method preselected when a return is created manually for a sales order shipped with this shipping method. Null when none is set, and when that shipping method has been deleted or belongs to a project you cannot access.",
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "example": "5"
+                  }
+                },
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "example": {
+                  "id": "5"
+                }
+              },
+              "settings": {
+                "description": "Settings of the carrier integration in `module`, in the shape that module defines. Credentials are never returned. Null when the shipping method has no integration, or when the settings of its integration are not available through the API yet.",
+                "example": null,
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/GlsapiShippingMethodSettings"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CiscShippingMethodSettings"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "type": "object"
+          }
+        ]
       },
       "ShippingMethodReferenceData": {
         "required": [
@@ -34317,6 +34663,87 @@
           }
         ]
       },
+      "UpdateShippingMethodRequest": {
+        "description": "Changes to a shipping method; a field left out keeps its value. `type` and `module` cannot be changed, and `supportsDeliveries` and `supportsReturns` follow from the settings.",
+        "properties": {
+          "name": {
+            "description": "Name of the shipping method as shown in Xentral.",
+            "type": "string",
+            "maxLength": 255,
+            "example": "GLS"
+          },
+          "isActive": {
+            "description": "Whether the shipping method is active. Only active shipping methods can be selected in sales orders, delivery notes and the shipping centre.",
+            "type": "boolean",
+            "example": true
+          },
+          "project": {
+            "description": "Project the shipping method is limited to. Null for a shipping method that applies to every project.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ProjectReferenceData"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "shippingLabelPrinter": {
+            "description": "Printer shipping labels are printed on by default. Null for none.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PrinterReferenceData"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "exportDocumentPrinter": {
+            "description": "Printer customs documents (CN23) for international shipments are printed on by default. Null for none.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PrinterReferenceData"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "shippingEmail": {
+            "description": "Which shipping notification is emailed to the customer once the shipment is on its way. `projectDefault` follows the logistics settings of the project, `none` sends no notification, and `customTextTemplate` sends the text template in `textTemplate`; without a template the project settings apply.",
+            "type": "string",
+            "enum": [
+              "projectDefault",
+              "none",
+              "customTextTemplate"
+            ],
+            "example": "customTextTemplate"
+          },
+          "textTemplate": {
+            "description": "Text template sent as the shipping notification. Only taken while `shippingEmail` is `customTextTemplate`, as stored or sent with it. Null for none.",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "description": "ID of the text template.",
+                "type": "string",
+                "example": "12"
+              }
+            },
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "settings": {
+            "$ref": "#/components/schemas/CiscShippingMethodSettingsUpdateRequest",
+            "description": "Changes to the settings of the carrier integration. Only a shipping method with the module `cisc` takes them."
+          }
+        },
+        "type": "object"
+      },
       "UpdateSupplierAddressData": {
         "description": "Represents a supplier address with contact information for updating suppliers. All fields are optional.",
         "properties": {
@@ -35149,6 +35576,14 @@
     {
       "name": "EmailAccount",
       "description": "EmailAccount"
+    },
+    {
+      "name": "LabelTemplate",
+      "description": "LabelTemplate"
+    },
+    {
+      "name": "Printer",
+      "description": "Printer"
     },
     {
       "name": "SalesChannel",
@@ -45607,6 +46042,492 @@
         ]
       }
     },
+    "/api/v3/labelTemplates": {
+      "get": {
+        "tags": [
+          "LabelTemplate"
+        ],
+        "summary": "🔒 List label templates V3",
+        "description": "This endpoint is currently in Beta and available for testing. It may contain bugs, and breaking changes can occur at any time without prior notice. We do not recommend using Beta endpoints in production environments. Should you choose to use it in production, you assume full responsibility for any resulting issues.\n\nThis endpoint requires the following scopes: `labelTemplate:read`.\n\nPaginated list of label templates, hidden ones included. A label template without a layout is left out, because nothing can be printed with it.",
+        "operationId": "GET::api-v3-labeltemplates",
+        "parameters": [
+          {
+            "name": "filter",
+            "in": "query",
+            "description": "The filter parameter is used to filter the results of the given endpoint. \n\n\n**Supported filter operators by key:** \n\n`id`: *equals*, *notEquals*, *in*, *notIn*, *isNull*, *isNotNull* \n\n`name`: *equals*, *notEquals*, *in*, *notIn*, *contains*, *notContains*, *startsWith*, *endsWith*, *isNull*, *isNotNull* \n\n`usage`: *equals*, *notEquals*, *in*, *notIn* \n\n`isHidden`: *equals*, *notEquals*",
+            "required": false,
+            "style": "deepObject",
+            "schema": {
+              "type": "array",
+              "items": {
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "enum": [
+                      "id",
+                      "name",
+                      "usage",
+                      "isHidden"
+                    ]
+                  },
+                  "op": {
+                    "description": "operator",
+                    "type": "string",
+                    "enum": [
+                      "equals",
+                      "notEquals",
+                      "in",
+                      "notIn",
+                      "isNull",
+                      "isNotNull",
+                      "contains",
+                      "notContains",
+                      "startsWith",
+                      "endsWith"
+                    ]
+                  },
+                  "value": {
+                    "description": "The property value.",
+                    "oneOf": [
+                      {
+                        "title": "String",
+                        "type": "string"
+                      },
+                      {
+                        "title": "Array",
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "type": "object",
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Sort via id, -id, name and -name. Default sort is name",
+            "required": false,
+            "style": "form",
+            "explode": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "id",
+                  "-id",
+                  "name",
+                  "-name"
+                ]
+              }
+            }
+          },
+          {
+            "name": "x-pagination",
+            "in": "header",
+            "description": "Controls the pagination format. Available types: simple, table, cursor. Defaults to 'simple' if not specified.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "simple",
+                "table",
+                "cursor"
+              ],
+              "example": "simple"
+            }
+          },
+          {
+            "name": "perPage",
+            "in": "query",
+            "description": "Number of items per page. Default: 15, Max: 100. A larger value is reduced to the maximum; omitting it or sending 0 selects the default.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "example": 15
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number. Only used with simple and table pagination. Omitting it or sending 0 selects the first page.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "example": 1
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "The cursor to use for the paginated call. Only used with cursor pagination. Not compatible with page parameter",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "eyJpZCI6MTUsIl9wb2ludHNUb05leHRJdGVtcyI6dHJ1ZX0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated list of label templates, hidden ones included. A label template without a layout is left out, because nothing can be printed with it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "title": "Paginated Response: simple",
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/LabelTemplate"
+                          },
+                          "x-description-ignore": true,
+                          "x-example-ignore": true
+                        },
+                        "meta": {
+                          "description": "Pagination meta data",
+                          "properties": {
+                            "currentPage": {
+                              "description": "The current page number",
+                              "type": "integer",
+                              "example": 1
+                            },
+                            "from": {
+                              "description": "The first item being returned in the current page",
+                              "type": "integer",
+                              "example": 1,
+                              "nullable": true
+                            },
+                            "path": {
+                              "description": "The base path for the paginated results",
+                              "type": "string",
+                              "example": "https://api.example.com/items"
+                            },
+                            "perPage": {
+                              "description": "The number of items shown per page",
+                              "type": "integer",
+                              "example": 15
+                            },
+                            "to": {
+                              "description": "The last item being returned in the current page",
+                              "type": "integer",
+                              "example": 15,
+                              "nullable": true
+                            }
+                          },
+                          "type": "object",
+                          "x-example-ignore": true
+                        },
+                        "links": {
+                          "description": "Pagination links",
+                          "properties": {
+                            "first": {
+                              "description": "URL to the first page",
+                              "type": "string",
+                              "example": "https://api.example.com/items?page=1",
+                              "nullable": true
+                            },
+                            "last": {
+                              "description": "URL to the last page",
+                              "type": "string",
+                              "example": null,
+                              "nullable": true
+                            },
+                            "prev": {
+                              "description": "URL to the previous page",
+                              "type": "string",
+                              "example": null,
+                              "nullable": true
+                            },
+                            "next": {
+                              "description": "URL to the next page",
+                              "type": "string",
+                              "example": "https://api.example.com/items?page=17",
+                              "nullable": true
+                            }
+                          },
+                          "type": "object",
+                          "x-example-ignore": true
+                        }
+                      },
+                      "type": "object"
+                    },
+                    {
+                      "title": "Paginated Response: table",
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/LabelTemplate"
+                          },
+                          "x-description-ignore": true,
+                          "x-example-ignore": true
+                        },
+                        "links": {
+                          "properties": {
+                            "first": {
+                              "description": "URL to the first page",
+                              "type": "string",
+                              "example": "https://api.example.com/items?page=1",
+                              "nullable": true
+                            },
+                            "last": {
+                              "description": "URL to the last page",
+                              "type": "string",
+                              "example": "https://api.example.com/items?page=10",
+                              "nullable": true
+                            },
+                            "prev": {
+                              "description": "URL to the previous page",
+                              "type": "string",
+                              "example": null,
+                              "nullable": true
+                            },
+                            "next": {
+                              "description": "URL to the next page",
+                              "type": "string",
+                              "example": "https://api.example.com/items?page=2",
+                              "nullable": true
+                            }
+                          },
+                          "type": "object",
+                          "x-description-ignore": true,
+                          "x-example-ignore": true
+                        },
+                        "meta": {
+                          "properties": {
+                            "currentPage": {
+                              "description": "The current page number",
+                              "type": "integer",
+                              "example": 1
+                            },
+                            "from": {
+                              "description": "The first item being returned in the current page",
+                              "type": "integer",
+                              "example": 1,
+                              "nullable": true
+                            },
+                            "lastPage": {
+                              "description": "The last page number",
+                              "type": "integer",
+                              "example": 10
+                            },
+                            "path": {
+                              "description": "The base path for the paginated results",
+                              "type": "string",
+                              "example": "https://api.example.com/items"
+                            },
+                            "perPage": {
+                              "description": "The number of items shown per page",
+                              "type": "integer",
+                              "example": 15
+                            },
+                            "to": {
+                              "description": "The last item being returned in the current page",
+                              "type": "integer",
+                              "example": 15,
+                              "nullable": true
+                            },
+                            "total": {
+                              "description": "The total number of items",
+                              "type": "integer",
+                              "example": 150
+                            }
+                          },
+                          "type": "object",
+                          "x-description-ignore": true,
+                          "x-example-ignore": true
+                        }
+                      },
+                      "type": "object"
+                    },
+                    {
+                      "title": "Paginated Response: cursor",
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/LabelTemplate"
+                          },
+                          "x-description-ignore": true,
+                          "x-example-ignore": true
+                        },
+                        "links": {
+                          "description": "Pagination links",
+                          "properties": {
+                            "first": {
+                              "description": "URL to the first page",
+                              "type": "string",
+                              "example": "https://api.example.com/items?cursor=eyJpZCI6MSwiX3BvaW50c1RvTmV4dEl0ZW1zIjp0cnVlfQ",
+                              "nullable": true
+                            },
+                            "last": {
+                              "description": "URL to the last page",
+                              "type": "string",
+                              "example": null,
+                              "nullable": true
+                            },
+                            "prev": {
+                              "description": "URL to the previous page",
+                              "type": "string",
+                              "example": null,
+                              "nullable": true
+                            },
+                            "next": {
+                              "description": "URL to the next page",
+                              "type": "string",
+                              "example": "https://api.example.com/items?cursor=eyJpZCI6MTYsIl9wb2ludHNUb05leHRJdGVtcyI6dHJ1ZX0",
+                              "nullable": true
+                            }
+                          },
+                          "type": "object",
+                          "x-description-ignore": true,
+                          "x-example-ignore": true
+                        },
+                        "meta": {
+                          "description": "Pagination meta data",
+                          "properties": {
+                            "path": {
+                              "description": "The base path for the paginated results",
+                              "type": "string",
+                              "example": "https://api.example.com/items"
+                            },
+                            "perPage": {
+                              "description": "The number of items shown per page",
+                              "type": "integer",
+                              "example": 15
+                            },
+                            "nextCursor": {
+                              "description": "Cursor for the next page",
+                              "type": "string",
+                              "example": "eyJpZCI6MTYsIl9wb2ludHNUb05leHRJdGVtcyI6dHJ1ZX0",
+                              "nullable": true
+                            },
+                            "prevCursor": {
+                              "description": "Cursor for the previous page",
+                              "type": "string",
+                              "example": null,
+                              "nullable": true
+                            }
+                          },
+                          "type": "object",
+                          "x-description-ignore": true,
+                          "x-example-ignore": true
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "message": {
+                      "description": "Too Many Requests",
+                      "type": "string",
+                      "example": "Too Many Requests"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "x-beta": true,
+        "x-scopes": [
+          "labelTemplate:read"
+        ]
+      }
+    },
+    "/api/v3/labelTemplates/{id}": {
+      "get": {
+        "tags": [
+          "LabelTemplate"
+        ],
+        "summary": "🔒 View label template V3",
+        "description": "This endpoint is currently in Beta and available for testing. It may contain bugs, and breaking changes can occur at any time without prior notice. We do not recommend using Beta endpoints in production environments. Should you choose to use it in production, you assume full responsibility for any resulting issues.\n\nThis endpoint requires the following scopes: `labelTemplate:read`.\n\nView a single label template. A label template without a layout is reported as not found.",
+        "operationId": "GET::api-v3-labeltemplates-id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "View a single label template. A label template without a layout is reported as not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LabelTemplate"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "message": {
+                      "description": "Too Many Requests",
+                      "type": "string",
+                      "example": "Too Many Requests"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "x-beta": true,
+        "x-scopes": [
+          "labelTemplate:read"
+        ]
+      }
+    },
     "/api/v3/offers": {
       "get": {
         "tags": [
@@ -48193,6 +49114,496 @@
         },
         "x-scopes": [
           "priceInquiry:update"
+        ]
+      }
+    },
+    "/api/v3/printers": {
+      "get": {
+        "tags": [
+          "Printer"
+        ],
+        "summary": "🔒 List printers V3",
+        "description": "This endpoint is currently in Beta and available for testing. It may contain bugs, and breaking changes can occur at any time without prior notice. We do not recommend using Beta endpoints in production environments. Should you choose to use it in production, you assume full responsibility for any resulting issues.\n\nThis endpoint requires the following scopes: `printer:read`.\n\nPaginated list of printers, inactive ones included. Printers that can print labels from label templates are the active `label` printers and the active `general` printers whose `connection` is `legacySpooler`.",
+        "operationId": "GET::api-v3-printers",
+        "parameters": [
+          {
+            "name": "filter",
+            "in": "query",
+            "description": "The filter parameter is used to filter the results of the given endpoint. \n\n\n**Supported filter operators by key:** \n\n`id`: *equals*, *notEquals*, *in*, *notIn*, *isNull*, *isNotNull* \n\n`name`: *equals*, *notEquals*, *in*, *notIn*, *contains*, *notContains*, *startsWith*, *endsWith*, *isNull*, *isNotNull* \n\n`type`: *equals*, *notEquals*, *in*, *notIn* \n\n`connection`: *equals*, *notEquals*, *in*, *notIn* \n\n`isActive`: *equals*, *notEquals* \n\n`useCase`: *equals*, *notEquals*, *in*, *notIn* \n\n`printMethod`: *equals*, *notEquals*, *in*, *notIn* \n\n`spooler.id`: *equals*, *notEquals*, *in*, *notIn*, *isNull*, *isNotNull*",
+            "required": false,
+            "style": "deepObject",
+            "schema": {
+              "type": "array",
+              "items": {
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "enum": [
+                      "id",
+                      "name",
+                      "type",
+                      "connection",
+                      "isActive",
+                      "useCase",
+                      "printMethod",
+                      "spooler.id"
+                    ]
+                  },
+                  "op": {
+                    "description": "operator",
+                    "type": "string",
+                    "enum": [
+                      "equals",
+                      "notEquals",
+                      "in",
+                      "notIn",
+                      "isNull",
+                      "isNotNull",
+                      "contains",
+                      "notContains",
+                      "startsWith",
+                      "endsWith"
+                    ]
+                  },
+                  "value": {
+                    "description": "The property value.",
+                    "oneOf": [
+                      {
+                        "title": "String",
+                        "type": "string"
+                      },
+                      {
+                        "title": "Array",
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "type": "object",
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Sort via id, -id, name and -name. Default sort is name",
+            "required": false,
+            "style": "form",
+            "explode": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "id",
+                  "-id",
+                  "name",
+                  "-name"
+                ]
+              }
+            }
+          },
+          {
+            "name": "x-pagination",
+            "in": "header",
+            "description": "Controls the pagination format. Available types: simple, table, cursor. Defaults to 'simple' if not specified.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "simple",
+                "table",
+                "cursor"
+              ],
+              "example": "simple"
+            }
+          },
+          {
+            "name": "perPage",
+            "in": "query",
+            "description": "Number of items per page. Default: 15, Max: 100. A larger value is reduced to the maximum; omitting it or sending 0 selects the default.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "example": 15
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number. Only used with simple and table pagination. Omitting it or sending 0 selects the first page.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "example": 1
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "The cursor to use for the paginated call. Only used with cursor pagination. Not compatible with page parameter",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "eyJpZCI6MTUsIl9wb2ludHNUb05leHRJdGVtcyI6dHJ1ZX0"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated list of printers, inactive ones included. Printers that can print labels from label templates are the active `label` printers and the active `general` printers whose `connection` is `legacySpooler`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "title": "Paginated Response: simple",
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Printer"
+                          },
+                          "x-description-ignore": true,
+                          "x-example-ignore": true
+                        },
+                        "meta": {
+                          "description": "Pagination meta data",
+                          "properties": {
+                            "currentPage": {
+                              "description": "The current page number",
+                              "type": "integer",
+                              "example": 1
+                            },
+                            "from": {
+                              "description": "The first item being returned in the current page",
+                              "type": "integer",
+                              "example": 1,
+                              "nullable": true
+                            },
+                            "path": {
+                              "description": "The base path for the paginated results",
+                              "type": "string",
+                              "example": "https://api.example.com/items"
+                            },
+                            "perPage": {
+                              "description": "The number of items shown per page",
+                              "type": "integer",
+                              "example": 15
+                            },
+                            "to": {
+                              "description": "The last item being returned in the current page",
+                              "type": "integer",
+                              "example": 15,
+                              "nullable": true
+                            }
+                          },
+                          "type": "object",
+                          "x-example-ignore": true
+                        },
+                        "links": {
+                          "description": "Pagination links",
+                          "properties": {
+                            "first": {
+                              "description": "URL to the first page",
+                              "type": "string",
+                              "example": "https://api.example.com/items?page=1",
+                              "nullable": true
+                            },
+                            "last": {
+                              "description": "URL to the last page",
+                              "type": "string",
+                              "example": null,
+                              "nullable": true
+                            },
+                            "prev": {
+                              "description": "URL to the previous page",
+                              "type": "string",
+                              "example": null,
+                              "nullable": true
+                            },
+                            "next": {
+                              "description": "URL to the next page",
+                              "type": "string",
+                              "example": "https://api.example.com/items?page=17",
+                              "nullable": true
+                            }
+                          },
+                          "type": "object",
+                          "x-example-ignore": true
+                        }
+                      },
+                      "type": "object"
+                    },
+                    {
+                      "title": "Paginated Response: table",
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Printer"
+                          },
+                          "x-description-ignore": true,
+                          "x-example-ignore": true
+                        },
+                        "links": {
+                          "properties": {
+                            "first": {
+                              "description": "URL to the first page",
+                              "type": "string",
+                              "example": "https://api.example.com/items?page=1",
+                              "nullable": true
+                            },
+                            "last": {
+                              "description": "URL to the last page",
+                              "type": "string",
+                              "example": "https://api.example.com/items?page=10",
+                              "nullable": true
+                            },
+                            "prev": {
+                              "description": "URL to the previous page",
+                              "type": "string",
+                              "example": null,
+                              "nullable": true
+                            },
+                            "next": {
+                              "description": "URL to the next page",
+                              "type": "string",
+                              "example": "https://api.example.com/items?page=2",
+                              "nullable": true
+                            }
+                          },
+                          "type": "object",
+                          "x-description-ignore": true,
+                          "x-example-ignore": true
+                        },
+                        "meta": {
+                          "properties": {
+                            "currentPage": {
+                              "description": "The current page number",
+                              "type": "integer",
+                              "example": 1
+                            },
+                            "from": {
+                              "description": "The first item being returned in the current page",
+                              "type": "integer",
+                              "example": 1,
+                              "nullable": true
+                            },
+                            "lastPage": {
+                              "description": "The last page number",
+                              "type": "integer",
+                              "example": 10
+                            },
+                            "path": {
+                              "description": "The base path for the paginated results",
+                              "type": "string",
+                              "example": "https://api.example.com/items"
+                            },
+                            "perPage": {
+                              "description": "The number of items shown per page",
+                              "type": "integer",
+                              "example": 15
+                            },
+                            "to": {
+                              "description": "The last item being returned in the current page",
+                              "type": "integer",
+                              "example": 15,
+                              "nullable": true
+                            },
+                            "total": {
+                              "description": "The total number of items",
+                              "type": "integer",
+                              "example": 150
+                            }
+                          },
+                          "type": "object",
+                          "x-description-ignore": true,
+                          "x-example-ignore": true
+                        }
+                      },
+                      "type": "object"
+                    },
+                    {
+                      "title": "Paginated Response: cursor",
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Printer"
+                          },
+                          "x-description-ignore": true,
+                          "x-example-ignore": true
+                        },
+                        "links": {
+                          "description": "Pagination links",
+                          "properties": {
+                            "first": {
+                              "description": "URL to the first page",
+                              "type": "string",
+                              "example": "https://api.example.com/items?cursor=eyJpZCI6MSwiX3BvaW50c1RvTmV4dEl0ZW1zIjp0cnVlfQ",
+                              "nullable": true
+                            },
+                            "last": {
+                              "description": "URL to the last page",
+                              "type": "string",
+                              "example": null,
+                              "nullable": true
+                            },
+                            "prev": {
+                              "description": "URL to the previous page",
+                              "type": "string",
+                              "example": null,
+                              "nullable": true
+                            },
+                            "next": {
+                              "description": "URL to the next page",
+                              "type": "string",
+                              "example": "https://api.example.com/items?cursor=eyJpZCI6MTYsIl9wb2ludHNUb05leHRJdGVtcyI6dHJ1ZX0",
+                              "nullable": true
+                            }
+                          },
+                          "type": "object",
+                          "x-description-ignore": true,
+                          "x-example-ignore": true
+                        },
+                        "meta": {
+                          "description": "Pagination meta data",
+                          "properties": {
+                            "path": {
+                              "description": "The base path for the paginated results",
+                              "type": "string",
+                              "example": "https://api.example.com/items"
+                            },
+                            "perPage": {
+                              "description": "The number of items shown per page",
+                              "type": "integer",
+                              "example": 15
+                            },
+                            "nextCursor": {
+                              "description": "Cursor for the next page",
+                              "type": "string",
+                              "example": "eyJpZCI6MTYsIl9wb2ludHNUb05leHRJdGVtcyI6dHJ1ZX0",
+                              "nullable": true
+                            },
+                            "prevCursor": {
+                              "description": "Cursor for the previous page",
+                              "type": "string",
+                              "example": null,
+                              "nullable": true
+                            }
+                          },
+                          "type": "object",
+                          "x-description-ignore": true,
+                          "x-example-ignore": true
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "message": {
+                      "description": "Too Many Requests",
+                      "type": "string",
+                      "example": "Too Many Requests"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "x-beta": true,
+        "x-scopes": [
+          "printer:read"
+        ]
+      }
+    },
+    "/api/v3/printers/{id}": {
+      "get": {
+        "tags": [
+          "Printer"
+        ],
+        "summary": "🔒 View printer V3",
+        "description": "This endpoint is currently in Beta and available for testing. It may contain bugs, and breaking changes can occur at any time without prior notice. We do not recommend using Beta endpoints in production environments. Should you choose to use it in production, you assume full responsibility for any resulting issues.\n\nThis endpoint requires the following scopes: `printer:read`.\n\nView a single printer.",
+        "operationId": "GET::api-v3-printers-id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "View a single printer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Printer"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "message": {
+                      "description": "Too Many Requests",
+                      "type": "string",
+                      "example": "Too Many Requests"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "x-beta": true,
+        "x-scopes": [
+          "printer:read"
         ]
       }
     },
@@ -63798,7 +65209,7 @@
           {
             "name": "filter",
             "in": "query",
-            "description": "The filter parameter is used to filter the results of the given endpoint. \n\n\n**Supported filter operators by key:** \n\n`name`: *equals*, *notEquals*, *in*, *notIn*, *contains*, *notContains*, *startsWith*, *endsWith*, *isNull*, *isNotNull* \n\n`type`: *equals*, *notEquals*, *in*, *notIn*, *contains*, *notContains*, *startsWith*, *endsWith*, *isNull*, *isNotNull* \n\n`module`: *equals*, *notEquals*, *in*, *notIn* \n\n`isActive`: *equals*, *notEquals* \n\n`project.id`: *equals*, *notEquals*, *in*, *notIn*, *isNull*, *isNotNull*",
+            "description": "The filter parameter is used to filter the results of the given endpoint. \n\n\n**Supported filter operators by key:** \n\n`name`: *equals*, *notEquals*, *in*, *notIn*, *contains*, *notContains*, *startsWith*, *endsWith*, *isNull*, *isNotNull* \n\n`type`: *equals*, *notEquals*, *in*, *notIn*, *contains*, *notContains*, *startsWith*, *endsWith*, *isNull*, *isNotNull* \n\n`module`: *equals*, *notEquals*, *in*, *notIn* \n\n`isActive`: *equals*, *notEquals* \n\n`project.id`: *equals*, *notEquals*, *in*, *notIn*, *isNull*, *isNotNull* \n\n`createdAt`: *equals*, *notEquals*, *lessThan*, *lessThanOrEquals*, *greaterThan*, *greaterThanOrEquals*, *isNull*, *isNotNull* \n\n`updatedAt`: *equals*, *notEquals*, *lessThan*, *lessThanOrEquals*, *greaterThan*, *greaterThanOrEquals*, *isNull*, *isNotNull*",
             "required": false,
             "style": "deepObject",
             "schema": {
@@ -63812,7 +65223,9 @@
                       "type",
                       "module",
                       "isActive",
-                      "project.id"
+                      "project.id",
+                      "createdAt",
+                      "updatedAt"
                     ]
                   },
                   "op": {
@@ -63828,7 +65241,11 @@
                       "startsWith",
                       "endsWith",
                       "isNull",
-                      "isNotNull"
+                      "isNotNull",
+                      "lessThan",
+                      "lessThanOrEquals",
+                      "greaterThan",
+                      "greaterThanOrEquals"
                     ]
                   },
                   "value": {
@@ -63856,7 +65273,7 @@
           {
             "name": "sort",
             "in": "query",
-            "description": "Sort via id, -id, name and -name. Default sort is id",
+            "description": "Sort via id, -id, name, -name, createdAt, -createdAt, updatedAt and -updatedAt. Default sort is id",
             "required": false,
             "style": "form",
             "explode": false,
@@ -63867,7 +65284,11 @@
                   "id",
                   "-id",
                   "name",
-                  "-name"
+                  "-name",
+                  "createdAt",
+                  "-createdAt",
+                  "updatedAt",
+                  "-updatedAt"
                 ]
               }
             }
@@ -64204,6 +65625,104 @@
         "x-scopes": [
           "shippingMethod:read"
         ]
+      },
+      "post": {
+        "tags": [
+          "ShippingMethod"
+        ],
+        "summary": "🔒 Create shipping method V3",
+        "description": "This endpoint is currently in Beta and available for testing. It may contain bugs, and breaking changes can occur at any time without prior notice. We do not recommend using Beta endpoints in production environments. Should you choose to use it in production, you assume full responsibility for any resulting issues.\n\nThis endpoint requires the following scopes: `shippingMethod:create`.\n\nCreate a shipping method that requests its shipping labels from a carrier integration service (module `cisc`). Xentral assigns its `type`, numbered after the module. A project you cannot access cannot be assigned.",
+        "operationId": "POST::api-v3-shippingmethods",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateShippingMethodRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Create a shipping method that requests its shipping labels from a carrier integration service (module `cisc`). Xentral assigns its `type`, numbered after the module. A project you cannot access cannot be assigned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ShippingMethod"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Failed validation",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "description": "Error messages",
+                      "type": "string",
+                      "example": "https://api.xentral.biz/problems/request-validation"
+                    },
+                    "title": {
+                      "description": "Error messages",
+                      "type": "string",
+                      "example": "Request payload validation failed."
+                    },
+                    "violations": {
+                      "description": "Error messages",
+                      "type": "object",
+                      "example": {
+                        "name": [
+                          "The name field is required."
+                        ],
+                        "module": [
+                          "The module field is required."
+                        ],
+                        "isActive": [
+                          "The is active field must be true or false."
+                        ]
+                      }
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "message": {
+                      "description": "Too Many Requests",
+                      "type": "string",
+                      "example": "Too Many Requests"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "x-beta": true,
+        "x-scopes": [
+          "shippingMethod:create"
+        ]
       }
     },
     "/api/v3/shippingMethods/{id}": {
@@ -64270,6 +65789,170 @@
         "x-beta": true,
         "x-scopes": [
           "shippingMethod:read"
+        ]
+      },
+      "delete": {
+        "tags": [
+          "ShippingMethod"
+        ],
+        "summary": "🔒 Delete shipping method V3",
+        "description": "This endpoint is currently in Beta and available for testing. It may contain bugs, and breaking changes can occur at any time without prior notice. We do not recommend using Beta endpoints in production environments. Should you choose to use it in production, you assume full responsibility for any resulting issues.\n\nThis endpoint requires the following scopes: `shippingMethod:delete`.\n\nDelete a shipping method. It is deactivated, no longer listed or shown, and can no longer be selected. Sales orders, customers and other records that already use it are not changed. A shipping method that belongs to a project you cannot access is reported as not found.",
+        "operationId": "DELETE::api-v3-shippingmethods-id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Resource successfully deleted"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "message": {
+                      "description": "Too Many Requests",
+                      "type": "string",
+                      "example": "Too Many Requests"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "x-beta": true,
+        "x-scopes": [
+          "shippingMethod:delete"
+        ]
+      },
+      "patch": {
+        "tags": [
+          "ShippingMethod"
+        ],
+        "summary": "🔒 Update shipping method V3",
+        "description": "This endpoint is currently in Beta and available for testing. It may contain bugs, and breaking changes can occur at any time without prior notice. We do not recommend using Beta endpoints in production environments. Should you choose to use it in production, you assume full responsibility for any resulting issues.\n\nThis endpoint requires the following scopes: `shippingMethod:update`.\n\nChange a shipping method. Only what is sent changes, down to single fields of the settings; carrier credentials left out stay as stored. Settings can be changed only on a shipping method with the module `cisc`; the other fields on every shipping method. A shipping method that belongs to a project you cannot access is reported as not found.",
+        "operationId": "PATCH::api-v3-shippingmethods-id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateShippingMethodRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Change a shipping method. Only what is sent changes, down to single fields of the settings; carrier credentials left out stay as stored. Settings can be changed only on a shipping method with the module `cisc`; the other fields on every shipping method. A shipping method that belongs to a project you cannot access is reported as not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ShippingMethod"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Failed validation",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "description": "Error messages",
+                      "type": "string",
+                      "example": "https://api.xentral.biz/problems/request-validation"
+                    },
+                    "title": {
+                      "description": "Error messages",
+                      "type": "string",
+                      "example": "Request payload validation failed."
+                    },
+                    "violations": {
+                      "description": "Error messages",
+                      "type": "object",
+                      "example": {
+                        "name": [
+                          "The name field must be a string."
+                        ],
+                        "isActive": [
+                          "The is active field must be true or false."
+                        ],
+                        "project": [
+                          "The project field is invalid."
+                        ]
+                      }
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "message": {
+                      "description": "Too Many Requests",
+                      "type": "string",
+                      "example": "Too Many Requests"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "x-beta": true,
+        "x-scopes": [
+          "shippingMethod:update"
         ]
       }
     },
