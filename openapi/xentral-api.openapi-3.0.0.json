@@ -135919,7 +135919,8 @@
                                                   "type": "string"
                                                 },
                                                 "description": {
-                                                  "type": "string"
+                                                  "type": "string",
+                                                  "description": "Description of the line item. A line item created without it has no description; the description of the product is not copied."
                                                 },
                                                 "freeFields": {
                                                   "type": "array",
@@ -136902,7 +136903,8 @@
                                       "type": "string"
                                     },
                                     "description": {
-                                      "type": "string"
+                                      "type": "string",
+                                      "description": "Description of the line item. A line item created without it has no description; the description of the product is not copied."
                                     },
                                     "freeFields": {
                                       "type": "array",
@@ -137251,7 +137253,8 @@
                               "type": "string"
                             },
                             "description": {
-                              "type": "string"
+                              "type": "string",
+                              "description": "Description of the line item. A line item created without it has no description; the description of the product is not copied."
                             },
                             "freeFields": {
                               "type": "array",
@@ -137441,7 +137444,8 @@
                               "type": "string"
                             },
                             "description": {
-                              "type": "string"
+                              "type": "string",
+                              "description": "Description of the line item. A line item created without it has no description; the description of the product is not copied."
                             },
                             "freeFields": {
                               "type": "array",
@@ -139386,7 +139390,8 @@
                                                 "type": "string"
                                               },
                                               "description": {
-                                                "type": "string"
+                                                "type": "string",
+                                                "description": "Description of the line item. A line item created without it has no description; the description of the product is not copied."
                                               },
                                               "freeFields": {
                                                 "type": "array",
@@ -139931,7 +139936,8 @@
                                     "type": "string"
                                   },
                                   "description": {
-                                    "type": "string"
+                                    "type": "string",
+                                    "description": "Description of the line item. A line item created without it has no description; the description of the product is not copied."
                                   },
                                   "freeFields": {
                                     "type": "array",
@@ -140956,7 +140962,8 @@
                                       "type": "string"
                                     },
                                     "description": {
-                                      "type": "string"
+                                      "type": "string",
+                                      "description": "Description of the line item. A line item created without it has no description; the description of the product is not copied."
                                     },
                                     "freeFields": {
                                       "type": "array",
@@ -141409,7 +141416,8 @@
                                   "type": "string"
                                 },
                                 "description": {
-                                  "type": "string"
+                                  "type": "string",
+                                  "description": "Description of the line item. A line item created without it has no description; the description of the product is not copied."
                                 },
                                 "freeFields": {
                                   "type": "array",
@@ -141801,7 +141809,8 @@
                                   "type": "string"
                                 },
                                 "description": {
-                                  "type": "string"
+                                  "type": "string",
+                                  "description": "Description of the line item. A line item created without it has no description; the description of the product is not copied."
                                 },
                                 "freeFields": {
                                   "type": "array",
