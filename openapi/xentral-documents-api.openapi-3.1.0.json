@@ -1266,7 +1266,7 @@
             "additionalProperties": false
           },
           "reference": {
-            "description": "Reference sent to the carrier with a shipping label for a delivery that has a delivery note; return labels carry none. The placeholders `{LIEFERSCHEIN}`, `{AUFTRAG}`, `{PROJEKT}`, `{IHREBESTELLNUMMER}` and `{INTERNET}` are replaced for each shipment. Null when none is set.",
+            "description": "Reference sent to the carrier with a shipping label for a delivery that has a delivery note; return labels carry none. The placeholders `{LIEFERSCHEIN}`, `{AUFTRAG}`, `{PROJEKT}`, `{IHREBESTELLNUMMER}`, `{INTERNET}` and `{RECHNUNG}` are replaced for each shipment; `{LIEFERSCHEINNUMMER}`, `{AUFTRAGSNUMMER}` and `{RECHNUNGSNUMMER}` from the legacy GLS shipping method are accepted as well, each also in its English spelling (e.g. `{ORDER_ID}`). Null when none is set.",
             "type": [
               "string",
               "null"
@@ -1884,7 +1884,7 @@
             "type": "object"
           },
           "reference": {
-            "description": "Reference sent to the carrier with a shipping label for a delivery that has a delivery note; return labels carry none. The placeholders `{LIEFERSCHEIN}`, `{AUFTRAG}`, `{PROJEKT}`, `{IHREBESTELLNUMMER}` and `{INTERNET}` are replaced for each shipment.",
+            "description": "Reference sent to the carrier with a shipping label for a delivery that has a delivery note; return labels carry none. The placeholders `{LIEFERSCHEIN}`, `{AUFTRAG}`, `{PROJEKT}`, `{IHREBESTELLNUMMER}`, `{INTERNET}` and `{RECHNUNG}` are replaced for each shipment; `{LIEFERSCHEINNUMMER}`, `{AUFTRAGSNUMMER}` and `{RECHNUNGSNUMMER}` from the legacy GLS shipping method are accepted as well, each also in its English spelling (e.g. `{ORDER_ID}`).",
             "type": [
               "string",
               "null"
