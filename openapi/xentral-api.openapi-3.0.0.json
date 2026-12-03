@@ -152788,6 +152788,7 @@
                     "type": "object",
                     "properties": {
                       "defaultDimensions": {
+                        "description": "Dimensions sent for a parcel whose own dimensions are not known. Leave it out to store none; it reads back as null when none are stored.",
                         "type": "object",
                         "properties": {
                           "length": {
@@ -154052,6 +154053,7 @@
                     "type": "object",
                     "properties": {
                       "defaultDimensions": {
+                        "description": "Dimensions sent for a parcel whose own dimensions are not known. Leave it out to store none; it reads back as null when none are stored.",
                         "type": "object",
                         "properties": {
                           "length": {
