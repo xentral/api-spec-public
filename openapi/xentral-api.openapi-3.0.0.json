@@ -130977,6 +130977,17 @@
                           "type": "boolean",
                           "example": true
                         },
+                        "allowedProjectIds": {
+                          "description": "Projects whose articles the POS may sell while allowOnlyProjectItems is active; may include the POS's own project. Empty while allowOnlyProjectItems is false.",
+                          "type": "array",
+                          "items": {
+                            "type": "integer"
+                          },
+                          "example": [
+                            7,
+                            12
+                          ]
+                        },
                         "sumItems": {
                           "x-description-missing": true,
                           "type": "boolean",
@@ -131254,6 +131265,11 @@
                         "defaultCustomer": 5,
                         "allowAllCustomers": true,
                         "allowOnlyProjectItems": true,
+                        "allowedProjectIds": [
+                          1,
+                          7,
+                          12
+                        ],
                         "sumItems": true,
                         "discountItems": 1,
                         "createDeliveryNote": true,
@@ -153218,6 +153234,9 @@
               }
             }
           },
+          "403": {
+            "description": "Unable to authorize the client"
+          },
           "415": {
             "description": "Resource representation send in the request is not supported."
           },
@@ -154462,6 +154481,9 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "Unable to authorize the client"
           },
           "404": {
             "description": "Resource was not found or not enough access privileges"
