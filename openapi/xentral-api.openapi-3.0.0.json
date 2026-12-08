@@ -476,10 +476,6 @@
       "description": "Polling is used to check the connection to the Xentral backend."
     },
     {
-      "name": "Intercom",
-      "description": "Intercom Messenger sign-in for the signed-in user."
-    },
-    {
       "name": "Group",
       "description": "Group resource."
     },
@@ -130977,17 +130973,6 @@
                           "type": "boolean",
                           "example": true
                         },
-                        "allowedProjectIds": {
-                          "description": "Projects whose articles the POS may sell while allowOnlyProjectItems is active; may include the POS's own project. Empty while allowOnlyProjectItems is false.",
-                          "type": "array",
-                          "items": {
-                            "type": "integer"
-                          },
-                          "example": [
-                            7,
-                            12
-                          ]
-                        },
                         "sumItems": {
                           "x-description-missing": true,
                           "type": "boolean",
@@ -131265,11 +131250,6 @@
                         "defaultCustomer": 5,
                         "allowAllCustomers": true,
                         "allowOnlyProjectItems": true,
-                        "allowedProjectIds": [
-                          1,
-                          7,
-                          12
-                        ],
                         "sumItems": true,
                         "discountItems": 1,
                         "createDeliveryNote": true,
@@ -135884,25 +135864,43 @@
                           "delivery": {
                             "allOf": [
                               {
-                                "allOf": [
-                                  {
-                                    "type": "object",
-                                    "properties": {
-                                      "autoShipping": {
-                                        "type": "boolean",
-                                        "description": "Indicates if automatic shipping is enabled, this is part of the sales order traffic light"
-                                      },
-                                      "fastLane": {
-                                        "type": "boolean"
-                                      },
-                                      "shippingCosts": {
-                                        "type": "array",
-                                        "items": {
+                                "type": "object",
+                                "properties": {
+                                  "autoShipping": {
+                                    "type": "boolean",
+                                    "description": "Indicates if automatic shipping is enabled, this is part of the sales order traffic light"
+                                  },
+                                  "fastLane": {
+                                    "type": "boolean"
+                                  },
+                                  "shippingCosts": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "additionalProperties": false,
+                                      "required": [
+                                        "shippingCostProduct",
+                                        "quantity"
+                                      ],
+                                      "properties": {
+                                        "id": {
+                                          "type": "string",
+                                          "pattern": "\\d+",
+                                          "example": "17",
+                                          "description": "Resource identifier."
+                                        },
+                                        "quantity": {
+                                          "type": "number",
+                                          "format": "double"
+                                        },
+                                        "comment": {
+                                          "type": "string"
+                                        },
+                                        "shippingCostProduct": {
                                           "type": "object",
                                           "additionalProperties": false,
                                           "required": [
-                                            "shippingCostProduct",
-                                            "quantity"
+                                            "id"
                                           ],
                                           "properties": {
                                             "id": {
@@ -135911,252 +135909,224 @@
                                               "example": "17",
                                               "description": "Resource identifier."
                                             },
-                                            "quantity": {
-                                              "type": "number",
-                                              "format": "double"
-                                            },
-                                            "comment": {
+                                            "name": {
                                               "type": "string"
                                             },
-                                            "shippingCostProduct": {
-                                              "type": "object",
-                                              "additionalProperties": false,
-                                              "required": [
-                                                "id"
-                                              ],
-                                              "properties": {
-                                                "id": {
-                                                  "type": "string",
-                                                  "pattern": "\\d+",
-                                                  "example": "17",
-                                                  "description": "Resource identifier."
-                                                },
-                                                "name": {
-                                                  "type": "string"
-                                                },
-                                                "description": {
-                                                  "type": "string",
-                                                  "description": "Description of the line item. A line item created without it has no description; the description of the product is not copied."
-                                                },
-                                                "freeFields": {
-                                                  "type": "array",
-                                                  "nullable": true,
-                                                  "items": {
-                                                    "type": "object",
-                                                    "additionalProperties": false,
-                                                    "required": [
-                                                      "id",
-                                                      "value"
-                                                    ],
-                                                    "properties": {
-                                                      "id": {
-                                                        "type": "string",
-                                                        "pattern": "\\d+",
-                                                        "example": "17",
-                                                        "description": "Resource identifier."
-                                                      },
-                                                      "value": {
-                                                        "type": "string"
-                                                      }
-                                                    }
+                                            "description": {
+                                              "type": "string"
+                                            },
+                                            "freeFields": {
+                                              "type": "array",
+                                              "nullable": true,
+                                              "items": {
+                                                "type": "object",
+                                                "additionalProperties": false,
+                                                "required": [
+                                                  "id",
+                                                  "value"
+                                                ],
+                                                "properties": {
+                                                  "id": {
+                                                    "type": "string",
+                                                    "pattern": "\\d+",
+                                                    "example": "17",
+                                                    "description": "Resource identifier."
+                                                  },
+                                                  "value": {
+                                                    "type": "string"
                                                   }
-                                                },
-                                                "number": {
-                                                  "type": "string",
-                                                  "nullable": true
                                                 }
                                               }
                                             },
-                                            "tax": {
-                                              "type": "object",
-                                              "required": [
-                                                "taxText"
-                                              ],
-                                              "properties": {
-                                                "vatCategory": {
-                                                  "type": "string",
-                                                  "nullable": true,
-                                                  "enum": [
-                                                    "reduced",
-                                                    "normal",
-                                                    "exempt"
-                                                  ],
-                                                  "description": "VAT category. When importing a position only one of `rate` or `vatCategory` must be used.",
-                                                  "example": "reduced"
-                                                },
-                                                "rate": {
-                                                  "type": "number",
-                                                  "format": "float",
-                                                  "example": 0.5,
-                                                  "nullable": true,
-                                                  "description": "VAT rate. When importing a position only one of `rate` or `vatCategory` must be used."
-                                                },
-                                                "taxText": {
-                                                  "type": "string",
-                                                  "example": "Tax Text",
-                                                  "nullable": true,
-                                                  "description": "Tax Text"
-                                                }
-                                              }
-                                            },
-                                            "price": {
-                                              "description": "Money object with amount and currency",
-                                              "example": {
-                                                "amount": "13.37",
-                                                "currency": "EUR"
-                                              },
-                                              "type": "object",
-                                              "additionalProperties": false,
-                                              "properties": {
-                                                "amount": {
-                                                  "description": "A string representing the amount",
-                                                  "type": "string",
-                                                  "format": "float",
-                                                  "example": "24.99"
-                                                },
-                                                "currency": {
-                                                  "type": "string",
-                                                  "pattern": "[A-Z]{3}",
-                                                  "enum": [
-                                                    "EUR",
-                                                    "USD",
-                                                    "JPY",
-                                                    "BGN",
-                                                    "CZK",
-                                                    "DKK",
-                                                    "GBP",
-                                                    "HUF",
-                                                    "PLN",
-                                                    "RON",
-                                                    "SEK",
-                                                    "CHF",
-                                                    "ISK",
-                                                    "NOK",
-                                                    "HRK",
-                                                    "RUB",
-                                                    "TRY",
-                                                    "AUD",
-                                                    "BRL",
-                                                    "CAD",
-                                                    "CNY",
-                                                    "HKD",
-                                                    "IDR",
-                                                    "ILS",
-                                                    "INR",
-                                                    "KRW",
-                                                    "MXN",
-                                                    "MYR",
-                                                    "NZD",
-                                                    "PHP",
-                                                    "SGD",
-                                                    "THB",
-                                                    "ZAR",
-                                                    "ARS",
-                                                    "CLP",
-                                                    "SAR",
-                                                    "AED",
-                                                    "QAR"
-                                                  ],
-                                                  "description": "Currency matches one of currency values as specified in ISO-4217.",
-                                                  "example": "PLN"
-                                                }
-                                              }
-                                            },
-                                            "discount": {
-                                              "type": "number",
-                                              "format": "float",
-                                              "description": "percentage discount to be applied to the position, expressed as a decimal value (<code>0.15</code> = 15% discount)"
-                                            },
-                                            "webId": {
+                                            "number": {
                                               "type": "string",
-                                              "description": "technical position ID in the originating shop system / platform (e.g. Shopify, Amazon, etc). This ID is used to sync info back to the originating shop / platform"
+                                              "nullable": true
                                             }
                                           }
-                                        }
-                                      },
-                                      "storageCountry": {
-                                        "type": "string",
-                                        "nullable": true,
-                                        "description": "Only use preferredWarehouse OR storageCountry. You cannot use both at the same time. Use storageCountry for external fulfillment without delivery notes to set the country of fulfillment. If using delivery notes, do not use storageCountry."
-                                      },
-                                      "preferredWarehouse": {
-                                        "type": "object",
-                                        "nullable": true,
-                                        "properties": {
-                                          "id": {
-                                            "type": "string",
-                                            "nullable": false
+                                        },
+                                        "tax": {
+                                          "type": "object",
+                                          "required": [
+                                            "taxText"
+                                          ],
+                                          "properties": {
+                                            "vatCategory": {
+                                              "type": "string",
+                                              "nullable": true,
+                                              "enum": [
+                                                "reduced",
+                                                "normal",
+                                                "exempt"
+                                              ],
+                                              "description": "VAT category. When importing a position only one of `rate` or `vatCategory` must be used.",
+                                              "example": "reduced"
+                                            },
+                                            "rate": {
+                                              "type": "number",
+                                              "format": "float",
+                                              "example": 0.5,
+                                              "nullable": true,
+                                              "description": "VAT rate. When importing a position only one of `rate` or `vatCategory` must be used."
+                                            },
+                                            "taxText": {
+                                              "type": "string",
+                                              "example": "Tax Text",
+                                              "nullable": true,
+                                              "description": "Tax Text"
+                                            }
                                           }
                                         },
-                                        "description": "Only use preferredWarehouse OR storageCountry. You cannot use both at the same time. Use preferredWarehouse for fulfillment with delivery notes to define which warehouse should be used."
+                                        "price": {
+                                          "description": "Money object with amount and currency",
+                                          "example": {
+                                            "amount": "13.37",
+                                            "currency": "EUR"
+                                          },
+                                          "type": "object",
+                                          "additionalProperties": false,
+                                          "properties": {
+                                            "amount": {
+                                              "description": "A string representing the amount",
+                                              "type": "string",
+                                              "format": "float",
+                                              "example": "24.99"
+                                            },
+                                            "currency": {
+                                              "type": "string",
+                                              "pattern": "[A-Z]{3}",
+                                              "enum": [
+                                                "EUR",
+                                                "USD",
+                                                "JPY",
+                                                "BGN",
+                                                "CZK",
+                                                "DKK",
+                                                "GBP",
+                                                "HUF",
+                                                "PLN",
+                                                "RON",
+                                                "SEK",
+                                                "CHF",
+                                                "ISK",
+                                                "NOK",
+                                                "HRK",
+                                                "RUB",
+                                                "TRY",
+                                                "AUD",
+                                                "BRL",
+                                                "CAD",
+                                                "CNY",
+                                                "HKD",
+                                                "IDR",
+                                                "ILS",
+                                                "INR",
+                                                "KRW",
+                                                "MXN",
+                                                "MYR",
+                                                "NZD",
+                                                "PHP",
+                                                "SGD",
+                                                "THB",
+                                                "ZAR",
+                                                "ARS",
+                                                "CLP",
+                                                "SAR",
+                                                "AED",
+                                                "QAR"
+                                              ],
+                                              "description": "Currency matches one of currency values as specified in ISO-4217.",
+                                              "example": "PLN"
+                                            }
+                                          }
+                                        },
+                                        "discount": {
+                                          "type": "number",
+                                          "format": "float",
+                                          "description": "percentage discount to be applied to the position, expressed as a decimal value (<code>0.15</code> = 15% discount)"
+                                        },
+                                        "webId": {
+                                          "type": "string",
+                                          "description": "technical position ID in the originating shop system / platform (e.g. Shopify, Amazon, etc). This ID is used to sync info back to the originating shop / platform"
+                                        }
                                       }
                                     }
                                   },
-                                  {
+                                  "storageCountry": {
+                                    "type": "string",
+                                    "nullable": true,
+                                    "description": "Only use preferredWarehouse OR storageCountry. You cannot use both at the same time. Use storageCountry for external fulfillment without delivery notes to set the country of fulfillment. If using delivery notes, do not use storageCountry."
+                                  },
+                                  "preferredWarehouse": {
                                     "type": "object",
+                                    "nullable": true,
                                     "properties": {
-                                      "shippingAddress": {
-                                        "type": "object",
-                                        "additionalProperties": false,
-                                        "required": [
-                                          "name",
-                                          "country"
-                                        ],
-                                        "properties": {
-                                          "type": {
-                                            "type": "string",
-                                            "enum": [
-                                              "mr",
-                                              "mrs",
-                                              "company",
-                                              "other"
-                                            ]
-                                          },
-                                          "name": {
-                                            "type": "string"
-                                          },
-                                          "department": {
-                                            "type": "string"
-                                          },
-                                          "contactPerson": {
-                                            "type": "string"
-                                          },
-                                          "subDepartment": {
-                                            "type": "string"
-                                          },
-                                          "street": {
-                                            "type": "string"
-                                          },
-                                          "zipCode": {
-                                            "type": "string"
-                                          },
-                                          "city": {
-                                            "type": "string"
-                                          },
-                                          "state": {
-                                            "type": "string"
-                                          },
-                                          "country": {
-                                            "type": "string"
-                                          },
-                                          "addressSupplement": {
-                                            "type": "string"
-                                          },
-                                          "gln": {
-                                            "type": "string"
-                                          },
-                                          "title": {
-                                            "type": "string"
-                                          },
-                                          "email": {
-                                            "type": "string",
-                                            "format": "email"
-                                          }
-                                        }
+                                      "id": {
+                                        "type": "string",
+                                        "nullable": false
+                                      }
+                                    },
+                                    "description": "Only use preferredWarehouse OR storageCountry. You cannot use both at the same time. Use preferredWarehouse for fulfillment with delivery notes to define which warehouse should be used."
+                                  },
+                                  "shippingAddress": {
+                                    "type": "object",
+                                    "additionalProperties": false,
+                                    "required": [
+                                      "name",
+                                      "country"
+                                    ],
+                                    "properties": {
+                                      "type": {
+                                        "type": "string",
+                                        "enum": [
+                                          "mr",
+                                          "mrs",
+                                          "company",
+                                          "other"
+                                        ]
+                                      },
+                                      "name": {
+                                        "type": "string"
+                                      },
+                                      "department": {
+                                        "type": "string"
+                                      },
+                                      "contactPerson": {
+                                        "type": "string"
+                                      },
+                                      "subDepartment": {
+                                        "type": "string"
+                                      },
+                                      "street": {
+                                        "type": "string"
+                                      },
+                                      "zipCode": {
+                                        "type": "string"
+                                      },
+                                      "city": {
+                                        "type": "string"
+                                      },
+                                      "state": {
+                                        "type": "string"
+                                      },
+                                      "country": {
+                                        "type": "string"
+                                      },
+                                      "addressSupplement": {
+                                        "type": "string"
+                                      },
+                                      "gln": {
+                                        "type": "string"
+                                      },
+                                      "title": {
+                                        "type": "string"
+                                      },
+                                      "email": {
+                                        "type": "string",
+                                        "format": "email"
                                       }
                                     }
                                   }
-                                ]
+                                }
                               },
                               {
                                 "type": "object",
@@ -136700,6 +136670,11 @@
                       "costCenter": {
                         "type": "object",
                         "additionalProperties": false,
+                        "nullable": true,
+                        "required": [
+                          "id",
+                          "number"
+                        ],
                         "properties": {
                           "id": {
                             "type": "string",
@@ -136709,7 +136684,7 @@
                           },
                           "number": {
                             "type": "string",
-                            "pattern": "^[0-9]+$"
+                            "nullable": true
                           }
                         },
                         "example": {
@@ -136759,9 +136734,7 @@
                             "type": "string"
                           },
                           "fax": {
-                            "type": "string",
-                            "minLength": 1,
-                            "description": "Fax number of the customer at the billing address."
+                            "type": "string"
                           },
                           "state": {
                             "type": "string"
@@ -136776,20 +136749,13 @@
                             "type": "string"
                           },
                           "phoneNumber": {
-                            "type": "string",
-                            "minLength": 1,
-                            "description": "Phone number of the customer at the billing address."
+                            "type": "string"
                           },
                           "mobile": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 64,
-                            "description": "Mobile number of the customer at the billing address."
+                            "type": "string"
                           },
                           "salutation": {
-                            "type": "string",
-                            "minLength": 1,
-                            "description": "Personal salutation for letters and emails to the customer, for example \"Dear Mr. Smith\"."
+                            "type": "string"
                           },
                           "email": {
                             "type": "string",
@@ -136859,7 +136825,7 @@
                         }
                       }
                     },
-                    "description": "Financial information for a Sales Order import",
+                    "description": "Financial information for a Sales Order",
                     "example": {
                       "paymentMethod": {
                         "id": "3"
@@ -136919,8 +136885,7 @@
                                       "type": "string"
                                     },
                                     "description": {
-                                      "type": "string",
-                                      "description": "Description of the line item. A line item created without it has no description; the description of the product is not copied."
+                                      "type": "string"
                                     },
                                     "freeFields": {
                                       "type": "array",
@@ -137073,12 +137038,7 @@
                               }
                             },
                             "description": "Only use preferredWarehouse OR storageCountry. You cannot use both at the same time. Use preferredWarehouse for fulfillment with delivery notes to define which warehouse should be used."
-                          }
-                        }
-                      },
-                      {
-                        "type": "object",
-                        "properties": {
+                          },
                           "shippingAddress": {
                             "type": "object",
                             "additionalProperties": false,
@@ -137135,30 +137095,6 @@
                               "email": {
                                 "type": "string",
                                 "format": "email"
-                              },
-                              "phoneNumber": {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 64,
-                                "description": "Phone number of the recipient at the shipping address."
-                              },
-                              "fax": {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 64,
-                                "description": "Fax number of the recipient at the shipping address."
-                              },
-                              "mobile": {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 64,
-                                "description": "Mobile number of the recipient at the shipping address."
-                              },
-                              "salutation": {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 64,
-                                "description": "Personal salutation for letters and emails to the recipient, for example \"Dear Mr. Smith\"."
                               }
                             }
                           }
@@ -137269,8 +137205,7 @@
                               "type": "string"
                             },
                             "description": {
-                              "type": "string",
-                              "description": "Description of the line item. A line item created without it has no description; the description of the product is not copied."
+                              "type": "string"
                             },
                             "freeFields": {
                               "type": "array",
@@ -137460,8 +137395,7 @@
                               "type": "string"
                             },
                             "description": {
-                              "type": "string",
-                              "description": "Description of the line item. A line item created without it has no description; the description of the product is not copied."
+                              "type": "string"
                             },
                             "freeFields": {
                               "type": "array",
@@ -139355,25 +139289,43 @@
                         "delivery": {
                           "allOf": [
                             {
-                              "allOf": [
-                                {
-                                  "type": "object",
-                                  "properties": {
-                                    "autoShipping": {
-                                      "type": "boolean",
-                                      "description": "Indicates if automatic shipping is enabled, this is part of the sales order traffic light"
-                                    },
-                                    "fastLane": {
-                                      "type": "boolean"
-                                    },
-                                    "shippingCosts": {
-                                      "type": "array",
-                                      "items": {
+                              "type": "object",
+                              "properties": {
+                                "autoShipping": {
+                                  "type": "boolean",
+                                  "description": "Indicates if automatic shipping is enabled, this is part of the sales order traffic light"
+                                },
+                                "fastLane": {
+                                  "type": "boolean"
+                                },
+                                "shippingCosts": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "additionalProperties": false,
+                                    "required": [
+                                      "shippingCostProduct",
+                                      "quantity"
+                                    ],
+                                    "properties": {
+                                      "id": {
+                                        "type": "string",
+                                        "pattern": "\\d+",
+                                        "example": "17",
+                                        "description": "Resource identifier."
+                                      },
+                                      "quantity": {
+                                        "type": "number",
+                                        "format": "double"
+                                      },
+                                      "comment": {
+                                        "type": "string"
+                                      },
+                                      "shippingCostProduct": {
                                         "type": "object",
                                         "additionalProperties": false,
                                         "required": [
-                                          "shippingCostProduct",
-                                          "quantity"
+                                          "id"
                                         ],
                                         "properties": {
                                           "id": {
@@ -139382,252 +139334,224 @@
                                             "example": "17",
                                             "description": "Resource identifier."
                                           },
-                                          "quantity": {
-                                            "type": "number",
-                                            "format": "double"
-                                          },
-                                          "comment": {
+                                          "name": {
                                             "type": "string"
                                           },
-                                          "shippingCostProduct": {
-                                            "type": "object",
-                                            "additionalProperties": false,
-                                            "required": [
-                                              "id"
-                                            ],
-                                            "properties": {
-                                              "id": {
-                                                "type": "string",
-                                                "pattern": "\\d+",
-                                                "example": "17",
-                                                "description": "Resource identifier."
-                                              },
-                                              "name": {
-                                                "type": "string"
-                                              },
-                                              "description": {
-                                                "type": "string",
-                                                "description": "Description of the line item. A line item created without it has no description; the description of the product is not copied."
-                                              },
-                                              "freeFields": {
-                                                "type": "array",
-                                                "nullable": true,
-                                                "items": {
-                                                  "type": "object",
-                                                  "additionalProperties": false,
-                                                  "required": [
-                                                    "id",
-                                                    "value"
-                                                  ],
-                                                  "properties": {
-                                                    "id": {
-                                                      "type": "string",
-                                                      "pattern": "\\d+",
-                                                      "example": "17",
-                                                      "description": "Resource identifier."
-                                                    },
-                                                    "value": {
-                                                      "type": "string"
-                                                    }
-                                                  }
+                                          "description": {
+                                            "type": "string"
+                                          },
+                                          "freeFields": {
+                                            "type": "array",
+                                            "nullable": true,
+                                            "items": {
+                                              "type": "object",
+                                              "additionalProperties": false,
+                                              "required": [
+                                                "id",
+                                                "value"
+                                              ],
+                                              "properties": {
+                                                "id": {
+                                                  "type": "string",
+                                                  "pattern": "\\d+",
+                                                  "example": "17",
+                                                  "description": "Resource identifier."
+                                                },
+                                                "value": {
+                                                  "type": "string"
                                                 }
-                                              },
-                                              "number": {
-                                                "type": "string",
-                                                "nullable": true
                                               }
                                             }
                                           },
-                                          "tax": {
-                                            "type": "object",
-                                            "required": [
-                                              "taxText"
-                                            ],
-                                            "properties": {
-                                              "vatCategory": {
-                                                "type": "string",
-                                                "nullable": true,
-                                                "enum": [
-                                                  "reduced",
-                                                  "normal",
-                                                  "exempt"
-                                                ],
-                                                "description": "VAT category. When importing a position only one of `rate` or `vatCategory` must be used.",
-                                                "example": "reduced"
-                                              },
-                                              "rate": {
-                                                "type": "number",
-                                                "format": "float",
-                                                "example": 0.5,
-                                                "nullable": true,
-                                                "description": "VAT rate. When importing a position only one of `rate` or `vatCategory` must be used."
-                                              },
-                                              "taxText": {
-                                                "type": "string",
-                                                "example": "Tax Text",
-                                                "nullable": true,
-                                                "description": "Tax Text"
-                                              }
-                                            }
-                                          },
-                                          "price": {
-                                            "description": "Money object with amount and currency",
-                                            "example": {
-                                              "amount": "13.37",
-                                              "currency": "EUR"
-                                            },
-                                            "type": "object",
-                                            "additionalProperties": false,
-                                            "properties": {
-                                              "amount": {
-                                                "description": "A string representing the amount",
-                                                "type": "string",
-                                                "format": "float",
-                                                "example": "24.99"
-                                              },
-                                              "currency": {
-                                                "type": "string",
-                                                "pattern": "[A-Z]{3}",
-                                                "enum": [
-                                                  "EUR",
-                                                  "USD",
-                                                  "JPY",
-                                                  "BGN",
-                                                  "CZK",
-                                                  "DKK",
-                                                  "GBP",
-                                                  "HUF",
-                                                  "PLN",
-                                                  "RON",
-                                                  "SEK",
-                                                  "CHF",
-                                                  "ISK",
-                                                  "NOK",
-                                                  "HRK",
-                                                  "RUB",
-                                                  "TRY",
-                                                  "AUD",
-                                                  "BRL",
-                                                  "CAD",
-                                                  "CNY",
-                                                  "HKD",
-                                                  "IDR",
-                                                  "ILS",
-                                                  "INR",
-                                                  "KRW",
-                                                  "MXN",
-                                                  "MYR",
-                                                  "NZD",
-                                                  "PHP",
-                                                  "SGD",
-                                                  "THB",
-                                                  "ZAR",
-                                                  "ARS",
-                                                  "CLP",
-                                                  "SAR",
-                                                  "AED",
-                                                  "QAR"
-                                                ],
-                                                "description": "Currency matches one of currency values as specified in ISO-4217.",
-                                                "example": "PLN"
-                                              }
-                                            }
-                                          },
-                                          "discount": {
-                                            "type": "number",
-                                            "format": "float",
-                                            "description": "percentage discount to be applied to the position, expressed as a decimal value (<code>0.15</code> = 15% discount)"
-                                          },
-                                          "webId": {
+                                          "number": {
                                             "type": "string",
-                                            "description": "technical position ID in the originating shop system / platform (e.g. Shopify, Amazon, etc). This ID is used to sync info back to the originating shop / platform"
+                                            "nullable": true
                                           }
                                         }
-                                      }
-                                    },
-                                    "storageCountry": {
-                                      "type": "string",
-                                      "nullable": true,
-                                      "description": "Only use preferredWarehouse OR storageCountry. You cannot use both at the same time. Use storageCountry for external fulfillment without delivery notes to set the country of fulfillment. If using delivery notes, do not use storageCountry."
-                                    },
-                                    "preferredWarehouse": {
-                                      "type": "object",
-                                      "nullable": true,
-                                      "properties": {
-                                        "id": {
-                                          "type": "string",
-                                          "nullable": false
+                                      },
+                                      "tax": {
+                                        "type": "object",
+                                        "required": [
+                                          "taxText"
+                                        ],
+                                        "properties": {
+                                          "vatCategory": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "enum": [
+                                              "reduced",
+                                              "normal",
+                                              "exempt"
+                                            ],
+                                            "description": "VAT category. When importing a position only one of `rate` or `vatCategory` must be used.",
+                                            "example": "reduced"
+                                          },
+                                          "rate": {
+                                            "type": "number",
+                                            "format": "float",
+                                            "example": 0.5,
+                                            "nullable": true,
+                                            "description": "VAT rate. When importing a position only one of `rate` or `vatCategory` must be used."
+                                          },
+                                          "taxText": {
+                                            "type": "string",
+                                            "example": "Tax Text",
+                                            "nullable": true,
+                                            "description": "Tax Text"
+                                          }
                                         }
                                       },
-                                      "description": "Only use preferredWarehouse OR storageCountry. You cannot use both at the same time. Use preferredWarehouse for fulfillment with delivery notes to define which warehouse should be used."
+                                      "price": {
+                                        "description": "Money object with amount and currency",
+                                        "example": {
+                                          "amount": "13.37",
+                                          "currency": "EUR"
+                                        },
+                                        "type": "object",
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "amount": {
+                                            "description": "A string representing the amount",
+                                            "type": "string",
+                                            "format": "float",
+                                            "example": "24.99"
+                                          },
+                                          "currency": {
+                                            "type": "string",
+                                            "pattern": "[A-Z]{3}",
+                                            "enum": [
+                                              "EUR",
+                                              "USD",
+                                              "JPY",
+                                              "BGN",
+                                              "CZK",
+                                              "DKK",
+                                              "GBP",
+                                              "HUF",
+                                              "PLN",
+                                              "RON",
+                                              "SEK",
+                                              "CHF",
+                                              "ISK",
+                                              "NOK",
+                                              "HRK",
+                                              "RUB",
+                                              "TRY",
+                                              "AUD",
+                                              "BRL",
+                                              "CAD",
+                                              "CNY",
+                                              "HKD",
+                                              "IDR",
+                                              "ILS",
+                                              "INR",
+                                              "KRW",
+                                              "MXN",
+                                              "MYR",
+                                              "NZD",
+                                              "PHP",
+                                              "SGD",
+                                              "THB",
+                                              "ZAR",
+                                              "ARS",
+                                              "CLP",
+                                              "SAR",
+                                              "AED",
+                                              "QAR"
+                                            ],
+                                            "description": "Currency matches one of currency values as specified in ISO-4217.",
+                                            "example": "PLN"
+                                          }
+                                        }
+                                      },
+                                      "discount": {
+                                        "type": "number",
+                                        "format": "float",
+                                        "description": "percentage discount to be applied to the position, expressed as a decimal value (<code>0.15</code> = 15% discount)"
+                                      },
+                                      "webId": {
+                                        "type": "string",
+                                        "description": "technical position ID in the originating shop system / platform (e.g. Shopify, Amazon, etc). This ID is used to sync info back to the originating shop / platform"
+                                      }
                                     }
                                   }
                                 },
-                                {
+                                "storageCountry": {
+                                  "type": "string",
+                                  "nullable": true,
+                                  "description": "Only use preferredWarehouse OR storageCountry. You cannot use both at the same time. Use storageCountry for external fulfillment without delivery notes to set the country of fulfillment. If using delivery notes, do not use storageCountry."
+                                },
+                                "preferredWarehouse": {
                                   "type": "object",
+                                  "nullable": true,
                                   "properties": {
-                                    "shippingAddress": {
-                                      "type": "object",
-                                      "additionalProperties": false,
-                                      "required": [
-                                        "name",
-                                        "country"
-                                      ],
-                                      "properties": {
-                                        "type": {
-                                          "type": "string",
-                                          "enum": [
-                                            "mr",
-                                            "mrs",
-                                            "company",
-                                            "other"
-                                          ]
-                                        },
-                                        "name": {
-                                          "type": "string"
-                                        },
-                                        "department": {
-                                          "type": "string"
-                                        },
-                                        "contactPerson": {
-                                          "type": "string"
-                                        },
-                                        "subDepartment": {
-                                          "type": "string"
-                                        },
-                                        "street": {
-                                          "type": "string"
-                                        },
-                                        "zipCode": {
-                                          "type": "string"
-                                        },
-                                        "city": {
-                                          "type": "string"
-                                        },
-                                        "state": {
-                                          "type": "string"
-                                        },
-                                        "country": {
-                                          "type": "string"
-                                        },
-                                        "addressSupplement": {
-                                          "type": "string"
-                                        },
-                                        "gln": {
-                                          "type": "string"
-                                        },
-                                        "title": {
-                                          "type": "string"
-                                        },
-                                        "email": {
-                                          "type": "string",
-                                          "format": "email"
-                                        }
-                                      }
+                                    "id": {
+                                      "type": "string",
+                                      "nullable": false
+                                    }
+                                  },
+                                  "description": "Only use preferredWarehouse OR storageCountry. You cannot use both at the same time. Use preferredWarehouse for fulfillment with delivery notes to define which warehouse should be used."
+                                },
+                                "shippingAddress": {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "name",
+                                    "country"
+                                  ],
+                                  "properties": {
+                                    "type": {
+                                      "type": "string",
+                                      "enum": [
+                                        "mr",
+                                        "mrs",
+                                        "company",
+                                        "other"
+                                      ]
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "department": {
+                                      "type": "string"
+                                    },
+                                    "contactPerson": {
+                                      "type": "string"
+                                    },
+                                    "subDepartment": {
+                                      "type": "string"
+                                    },
+                                    "street": {
+                                      "type": "string"
+                                    },
+                                    "zipCode": {
+                                      "type": "string"
+                                    },
+                                    "city": {
+                                      "type": "string"
+                                    },
+                                    "state": {
+                                      "type": "string"
+                                    },
+                                    "country": {
+                                      "type": "string"
+                                    },
+                                    "addressSupplement": {
+                                      "type": "string"
+                                    },
+                                    "gln": {
+                                      "type": "string"
+                                    },
+                                    "title": {
+                                      "type": "string"
+                                    },
+                                    "email": {
+                                      "type": "string",
+                                      "format": "email"
                                     }
                                   }
                                 }
-                              ]
+                              }
                             },
                             {
                               "type": "object",
@@ -139952,8 +139876,7 @@
                                     "type": "string"
                                   },
                                   "description": {
-                                    "type": "string",
-                                    "description": "Description of the line item. A line item created without it has no description; the description of the product is not copied."
+                                    "type": "string"
                                   },
                                   "freeFields": {
                                     "type": "array",
@@ -140978,8 +140901,7 @@
                                       "type": "string"
                                     },
                                     "description": {
-                                      "type": "string",
-                                      "description": "Description of the line item. A line item created without it has no description; the description of the product is not copied."
+                                      "type": "string"
                                     },
                                     "freeFields": {
                                       "type": "array",
@@ -141432,8 +141354,7 @@
                                   "type": "string"
                                 },
                                 "description": {
-                                  "type": "string",
-                                  "description": "Description of the line item. A line item created without it has no description; the description of the product is not copied."
+                                  "type": "string"
                                 },
                                 "freeFields": {
                                   "type": "array",
@@ -141825,8 +141746,7 @@
                                   "type": "string"
                                 },
                                 "description": {
-                                  "type": "string",
-                                  "description": "Description of the line item. A line item created without it has no description; the description of the product is not copied."
+                                  "type": "string"
                                 },
                                 "freeFields": {
                                   "type": "array",
@@ -150077,32 +149997,6 @@
             }
           },
           {
-            "in": "query",
-            "name": "page",
-            "required": false,
-            "style": "deepObject",
-            "schema": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "number",
-                "size"
-              ],
-              "properties": {
-                "number": {
-                  "type": "string",
-                  "pattern": "\\d+",
-                  "description": "Page number should be an integer greater than or equal to 1"
-                },
-                "size": {
-                  "type": "string",
-                  "pattern": "\\d+",
-                  "description": "Page size should usually be an integer between 10 and 50."
-                }
-              }
-            }
-          },
-          {
             "name": "filter",
             "in": "query",
             "style": "deepObject",
@@ -150154,161 +150048,11 @@
           }
         ],
         "summary": "List storage items V1",
-        "description": "Deprecated, use version 2. Without an Accept header or with `Accept: application/json`, returns the same response as version 2: one page of products at a time, 10 per page by default, `page[size]` accepts 10 to 50; fetch the remaining pages by sending `page[number]` together with `page[size]`.",
+        "description": "Returns all storage location items for the specified warehouse / location. If no Accept header is provided, or if Accept: application/json is specified, the response format is identical to version 2.",
         "responses": {
           "200": {
             "description": "Operation completed successfully.",
             "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": false,
-                  "properties": {
-                    "data": {
-                      "description": "Representation of a list of Items in storage",
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "additionalProperties": false,
-                        "properties": {
-                          "productId": {
-                            "type": "string",
-                            "pattern": "\\d+",
-                            "example": "17",
-                            "description": "Resource identifier."
-                          },
-                          "sku": {
-                            "type": "string",
-                            "description": "SKU code of the item",
-                            "example": "ABC-12345-S-BL"
-                          },
-                          "quantity": {
-                            "type": "number",
-                            "description": "Quantity of the item to stock to storage location",
-                            "example": 5
-                          },
-                          "qualityControlAttributes": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "additionalProperties": false,
-                              "properties": {
-                                "quantity": {
-                                  "type": "number",
-                                  "description": "Quantity of the item to stock to storage location"
-                                },
-                                "batch": {
-                                  "type": "string",
-                                  "nullable": true,
-                                  "description": "Batch of the item"
-                                },
-                                "bestBeforeDate": {
-                                  "type": "string",
-                                  "format": "date",
-                                  "nullable": true,
-                                  "description": "Best before date of the item"
-                                },
-                                "serialNumbers": {
-                                  "type": "array",
-                                  "items": {
-                                    "type": "object",
-                                    "properties": {
-                                      "number": {
-                                        "type": "string",
-                                        "description": "The serial numbers of the item"
-                                      }
-                                    }
-                                  }
-                                }
-                              }
-                            },
-                            "description": "List of Product unit specific quality properties",
-                            "example": [
-                              {
-                                "quantity": 5,
-                                "batch": "Batch1",
-                                "bestBeforeDate": "2025-01-01",
-                                "serialNumbers": [
-                                  {
-                                    "number": "001"
-                                  }
-                                ]
-                              }
-                            ]
-                          }
-                        }
-                      },
-                      "example": [
-                        {
-                          "productId": "1",
-                          "sku": "ABC-12345-S-BL",
-                          "quantity": 5,
-                          "qualityControlAttributes": [
-                            {
-                              "quantity": 5,
-                              "batch": "Batch1",
-                              "bestBeforeDate": "2025-01-01",
-                              "serialNumbers": [
-                                {
-                                  "number": "001"
-                                }
-                              ]
-                            }
-                          ]
-                        }
-                      ]
-                    },
-                    "extra": {
-                      "type": "object",
-                      "required": [
-                        "totalCount",
-                        "page"
-                      ],
-                      "additionalProperties": false,
-                      "x-description-ignore": true,
-                      "properties": {
-                        "totalCount": {
-                          "description": "the total count of all items",
-                          "type": "integer",
-                          "example": 1
-                        },
-                        "page": {
-                          "description": "The pagination object containing the current page number and size",
-                          "type": "object",
-                          "required": [
-                            "number",
-                            "size"
-                          ],
-                          "additionalProperties": false,
-                          "properties": {
-                            "number": {
-                              "description": "The current page number",
-                              "type": "integer",
-                              "example": 1
-                            },
-                            "size": {
-                              "description": "The size of the pages",
-                              "type": "integer",
-                              "example": 10
-                            }
-                          },
-                          "example": {
-                            "number": 1,
-                            "size": 10
-                          }
-                        }
-                      },
-                      "example": {
-                        "totalCount": 1,
-                        "page": {
-                          "number": 1,
-                          "size": 10
-                        }
-                      }
-                    }
-                  }
-                }
-              },
               "application/vnd.xentral.default.v1-beta+json": {
                 "schema": {
                   "type": "object",
@@ -151785,86 +151529,10 @@
               "example": "17",
               "description": "Resource identifier."
             }
-          },
-          {
-            "in": "query",
-            "name": "page",
-            "required": false,
-            "style": "deepObject",
-            "schema": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "number",
-                "size"
-              ],
-              "properties": {
-                "number": {
-                  "type": "string",
-                  "pattern": "\\d+",
-                  "description": "Page number should be an integer greater than or equal to 1"
-                },
-                "size": {
-                  "type": "string",
-                  "pattern": "\\d+",
-                  "description": "Page size should usually be an integer between 10 and 50."
-                }
-              }
-            }
-          },
-          {
-            "name": "filter",
-            "in": "query",
-            "style": "deepObject",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "additionalProperties": false,
-                "properties": {
-                  "key": {
-                    "type": "string",
-                    "enum": [
-                      "productId"
-                    ]
-                  },
-                  "op": {
-                    "type": "string",
-                    "enum": [
-                      "greaterThan",
-                      "lessThan",
-                      "equals",
-                      "notEquals",
-                      "in",
-                      "notIn",
-                      "lessThanOrEquals",
-                      "greaterThanOrEquals"
-                    ]
-                  },
-                  "value": {
-                    "oneOf": [
-                      {
-                        "type": "string",
-                        "description": "Product ID value. For the operations 'in' and 'notIn', a comma-separated list of product IDs.",
-                        "title": "String"
-                      },
-                      {
-                        "type": "array",
-                        "description": "Used for the operations 'in', 'notIn'.",
-                        "title": "Array",
-                        "items": {
-                          "type": "string"
-                        }
-                      }
-                    ]
-                  }
-                }
-              }
-            }
           }
         ],
         "summary": "List storage items V2",
-        "description": "Returns the products stored on the specified storage location, one page at a time: 10 products per page by default, `page[size]` accepts 10 to 50. `extra.totalCount` is the number of matching products; fetch the remaining pages by sending `page[number]` together with `page[size]`, or request only specific products with a `productId` filter.",
+        "description": "Returns all storage location items for the specified warehouse / location.",
         "responses": {
           "200": {
             "description": "Operation completed successfully. Support for products where a product is both serial number tracked AND batch/best before date tracked at the same time is limited. In case serial number tracking is set to \"Generate own\" in the product master data, the qualityControlAttribute quantities will be reported (a) for the serial numbers on shelf and (b) for the batch/bestBeforeDate records on shelf, thus potentially resulting in a double count in the total across all qualityControlAttribute->quantity values. The quantity on the product->quantity level reflects the correct quantity on shelf in any case.",
@@ -152804,7 +152472,6 @@
                     "type": "object",
                     "properties": {
                       "defaultDimensions": {
-                        "description": "Dimensions sent for a parcel whose own dimensions are not known. Leave it out to store none; it reads back as null when none are stored.",
                         "type": "object",
                         "properties": {
                           "length": {
@@ -152894,11 +152561,6 @@
                       },
                       "phone": {
                         "type": "string"
-                      },
-                      "contactPerson": {
-                        "type": "string",
-                        "minLength": 1,
-                        "description": "Named contact person for the sender, sent to the carrier on outbound shipments only. Omit the property to store none; on replace, omitting it clears a previously stored value."
                       }
                     }
                   }
@@ -153207,35 +152869,6 @@
                 }
               }
             }
-          },
-          "401": {
-            "description": "Unable to authenticate the client",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "message": {
-                      "type": "string",
-                      "description": "Error message explaining why the request failed.",
-                      "example": "Missing required scopes: customer:create."
-                    }
-                  }
-                },
-                "example": {
-                  "message": "Missing required scopes: customer:create."
-                }
-              },
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "example": "Unauthorized"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Unable to authorize the client"
           },
           "415": {
             "description": "Resource representation send in the request is not supported."
@@ -153773,32 +153406,6 @@
               }
             }
           },
-          "401": {
-            "description": "Unable to authenticate the client",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "message": {
-                      "type": "string",
-                      "description": "Error message explaining why the request failed.",
-                      "example": "Missing required scopes: customer:create."
-                    }
-                  }
-                },
-                "example": {
-                  "message": "Missing required scopes: customer:create."
-                }
-              },
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "example": "Unauthorized"
-                }
-              }
-            }
-          },
           "404": {
             "description": "Resource was not found or not enough access privileges"
           },
@@ -154072,7 +153679,6 @@
                     "type": "object",
                     "properties": {
                       "defaultDimensions": {
-                        "description": "Dimensions sent for a parcel whose own dimensions are not known. Leave it out to store none; it reads back as null when none are stored.",
                         "type": "object",
                         "properties": {
                           "length": {
@@ -154162,11 +153768,6 @@
                       },
                       "phone": {
                         "type": "string"
-                      },
-                      "contactPerson": {
-                        "type": "string",
-                        "minLength": 1,
-                        "description": "Named contact person for the sender, sent to the carrier on outbound shipments only. Omit the property to store none; on replace, omitting it clears a previously stored value."
                       }
                     }
                   }
@@ -154455,35 +154056,6 @@
                 }
               }
             }
-          },
-          "401": {
-            "description": "Unable to authenticate the client",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "message": {
-                      "type": "string",
-                      "description": "Error message explaining why the request failed.",
-                      "example": "Missing required scopes: customer:create."
-                    }
-                  }
-                },
-                "example": {
-                  "message": "Missing required scopes: customer:create."
-                }
-              },
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "example": "Unauthorized"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Unable to authorize the client"
           },
           "404": {
             "description": "Resource was not found or not enough access privileges"
@@ -159990,7 +159562,7 @@
         ],
         "operationId": "deliveryNotes.assignQualityControlAttributes",
         "summary": "Assign quality control attributes to delivery note",
-        "description": "Assign quality control attributes to a delivery note.\n\nA serial number that is in stock leaves its storage location, as when it is entered on the delivery note in Xentral. For a delivery note into a commission consignment warehouse it stays in stock and records its storage location, which the consignment stock-in uses. A serial number already assigned to the position is skipped, so a repeated request books nothing twice. The serial numbers of a position may not outnumber its quantity; a request that would exceed it is rejected with 400 and changes nothing.",
+        "description": "Assign quality control attributes to a delivery note.",
         "parameters": [
           {
             "in": "path",
@@ -160402,7 +159974,7 @@
         ],
         "operationId": "storageLocations.setTotalStock",
         "summary": "Set total stock on storage locations",
-        "description": "This endpoint sets the total stock for one or more storage locations.<br>The stock data provided in the payload, including quality control attributes (batch, best-before date, and serial number), will be taken over as the new stock for the specified storage location(s).<br><br><strong>CAUTION: Any stock that was previously present in the storage location and is not specified in the payload will be removed from the storage location. This also includes the quality control attributes.</strong><br><br>Exception: if a product has no stock left on the storage location, its batch, best-before date and serial number stock is kept as long as it still has to be captured, either for a released delivery note in a project that captures these attributes in the shipping center, or as an open deferral of the warehouse logic. The same applies when such a product is sent with quantity 0 and no quality control attributes.",
+        "description": "This endpoint sets the total stock for one or more storage locations.<br>The stock data provided in the payload, including quality control attributes (batch, best-before date, and serial number), will be taken over as the new stock for the specified storage location(s).<br><br><strong>CAUTION: Any stock that was previously present in the storage location and is not specified in the payload will be removed from the storage location. This also includes the quality control attributes.</strong>",
         "requestBody": {
           "description": "Overwrite stock for given products and storage Location",
           "content": {
@@ -160516,7 +160088,7 @@
                             "quantity": 5,
                             "qualityControlAttributes": {
                               "batch": "L12345",
-                              "bestBeforeDate": "2030-12-31",
+                              "bestBefore": "2030-12-31",
                               "serialNumbers": [
                                 {
                                   "number": "10001"
@@ -163871,8 +163443,7 @@
                     "type": "string"
                   },
                   "password": {
-                    "type": "string",
-                    "minLength": 12
+                    "type": "string"
                   },
                   "description": {
                     "type": "string"
@@ -163900,7 +163471,7 @@
                   "value": {
                     "username": "Test user name",
                     "email": "test@example.com",
-                    "password": "abc123ghj987!?",
+                    "password": "1234",
                     "description": "Test user description",
                     "color": "ff0000",
                     "locale": "de_DE"
@@ -165127,11 +164698,6 @@
                           "description": "A boolean value indicating if the user is a support (key) user",
                           "type": "boolean",
                           "example": false
-                        },
-                        "intercomUserId": {
-                          "description": "The user_id the in-app messenger identifies the user by in Intercom. Missing when there is none.",
-                          "type": "string",
-                          "example": "f7b3b3b3-7b3b-4b3b-8b3b-3b3b3b3b3b3b"
                         }
                       },
                       "example": {
@@ -165200,7 +164766,7 @@
         ],
         "operationId": "user.update",
         "summary": "Update user",
-        "description": "Update a set of changes of an user. With the content type application/vnd.xentral.mfa+json, switching the mfa of another user requires an administrator and, for a token, the scope mfa:update; a user switches their own mfa without either.",
+        "description": "Update a set of changes of an user.",
         "parameters": [
           {
             "in": "path",
@@ -165228,7 +164794,6 @@
                   },
                   "password": {
                     "type": "string",
-                    "minLength": 12,
                     "example": "abc123ghj987!?"
                   },
                   "description": {
