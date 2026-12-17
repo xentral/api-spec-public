@@ -45181,7 +45181,7 @@
           "Invoice"
         ],
         "summary": "Update invoice V3",
-        "description": "This endpoint requires the following scopes: `invoice:update`.\n\nUpdate an invoice. Line items can be written inline through `lineItems`: an entry with an `id` updates, an entry without one creates, an entry with `deleted: true` deletes. The response body carries the updated line items and tags, so an inline-created line item comes back with its new id. An issued invoice (any status other than draft) only accepts changes to the document address except its name and country, the internal designation, the internal comment, and the dunning and manual payment fields, and its line items cannot be created, changed or deleted; any other change returns 409 Conflict. A change to the address or contact of an issued invoice is logged as a correction, and the next PDF and e-invoice refer to the original invoice. To change amounts or taxes, cancel the invoice and create a new one.",
+        "description": "This endpoint requires the following scopes: `invoice:update`.\n\nUpdate an invoice. Line items can be written inline through `lineItems`: an entry with an `id` updates, an entry without one creates, an entry with `deleted: true` deletes. The response body carries the updated line items and tags, so an inline-created line item comes back with its new id. Once the general ledger (XGL) books invoices, an issued invoice (any status other than draft) only accepts changes to the dunning and manual payment fields and the internal comment, and its line items cannot be created, changed or deleted; any other change returns 409 Conflict. To change it, cancel the invoice and create a new one. Without XGL, an issued invoice whose write protection is removed accepts every change, including its line items, and its totals are recalculated. A change to the printed address of an issued invoice, including the recipient name and country, is logged as a correction, and the next PDF and e-invoice refer to the original invoice.",
         "operationId": "PATCH::api-v3-invoices-id",
         "parameters": [
           {
@@ -45204,7 +45204,7 @@
         },
         "responses": {
           "200": {
-            "description": "Update an invoice. Line items can be written inline through `lineItems`: an entry with an `id` updates, an entry without one creates, an entry with `deleted: true` deletes. The response body carries the updated line items and tags, so an inline-created line item comes back with its new id. An issued invoice (any status other than draft) only accepts changes to the document address except its name and country, the internal designation, the internal comment, and the dunning and manual payment fields, and its line items cannot be created, changed or deleted; any other change returns 409 Conflict. A change to the address or contact of an issued invoice is logged as a correction, and the next PDF and e-invoice refer to the original invoice. To change amounts or taxes, cancel the invoice and create a new one.",
+            "description": "Update an invoice. Line items can be written inline through `lineItems`: an entry with an `id` updates, an entry without one creates, an entry with `deleted: true` deletes. The response body carries the updated line items and tags, so an inline-created line item comes back with its new id. Once the general ledger (XGL) books invoices, an issued invoice (any status other than draft) only accepts changes to the dunning and manual payment fields and the internal comment, and its line items cannot be created, changed or deleted; any other change returns 409 Conflict. To change it, cancel the invoice and create a new one. Without XGL, an issued invoice whose write protection is removed accepts every change, including its line items, and its totals are recalculated. A change to the printed address of an issued invoice, including the recipient name and country, is logged as a correction, and the next PDF and e-invoice refer to the original invoice.",
             "content": {
               "application/json": {
                 "schema": {
@@ -45530,7 +45530,7 @@
           "Invoice"
         ],
         "summary": "Remove invoice write protection V3",
-        "description": "This endpoint requires the following scopes: `invoice:removeWriteProtection`.\n\nRemove write protection from an invoice. An issued invoice stays restricted afterwards: only the document address except its name and country, the internal designation, the internal comment, and the dunning and manual payment fields can be changed, and its line items stay locked. Setting the write protection again archives a new PDF version next to the existing one.",
+        "description": "This endpoint requires the following scopes: `invoice:removeWriteProtection`.\n\nRemove write protection from an invoice. Afterwards the whole invoice can be changed again, including its line items. Once the general ledger (XGL) books invoices, write protection cannot be removed. Setting the write protection again archives a new PDF version next to the existing one.",
         "operationId": "PATCH::api-v3-invoices-id-actions-removewriteprotection",
         "parameters": [
           {
