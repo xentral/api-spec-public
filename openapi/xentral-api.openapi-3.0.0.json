@@ -4057,7 +4057,7 @@
                           "nullable": true
                         },
                         "query": {
-                          "description": "SQL query that was executed.",
+                          "description": "SQL query that was executed. For a realtime report that ran with bound values: the same SQL with the values written in, as the analytics service rendered it.",
                           "type": "string",
                           "nullable": false,
                           "example": "SELECT * FROM users"
@@ -10346,7 +10346,7 @@
                           "nullable": true
                         },
                         "query": {
-                          "description": "SQL query that was executed.",
+                          "description": "SQL query that was executed. For a realtime report that ran with bound values: the same SQL with the values written in, as the analytics service rendered it.",
                           "type": "string",
                           "nullable": false,
                           "example": "SELECT * FROM users"
@@ -12428,6 +12428,226 @@
           },
           "429": {
             "description": "Too many API calls made."
+          },
+          "503": {
+            "description": "IETF RFC 9457 Problem API compliant response",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "type",
+                        "title",
+                        "violations"
+                      ],
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "https://api.xentral.biz/problems/request-validation"
+                          ]
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "example": "Request payload validation failed."
+                        },
+                        "violations": {
+                          "oneOf": [
+                            {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "example": {
+                                  "username": [
+                                    "This value should not be blank."
+                                  ],
+                                  "email": [
+                                    "This value is not a valid email address."
+                                  ]
+                                }
+                              },
+                              "description": "This field will be a mirrored request payload with only invalid fields and values replaced by error messages."
+                            },
+                            {
+                              "type": "object",
+                              "example": {
+                                "_": [
+                                  "This value should contain at most `9` elements."
+                                ]
+                              },
+                              "description": "This field will be a mirrored request payload with only invalid fields and values replaced by error messages."
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "type",
+                        "title",
+                        "messages"
+                      ],
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "https://api.xentral.biz/problems/generic-validation"
+                          ]
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "messages": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "type",
+                        "title",
+                        "messages"
+                      ],
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "https://api.xentral.biz/problems/conflict"
+                          ]
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "messages": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "type",
+                        "title",
+                        "items"
+                      ],
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "https://api.xentral.biz/problems/conflictItems"
+                          ]
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "id",
+                              "title",
+                              "messages"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "title": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "messages": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "type",
+                        "title",
+                        "scopes"
+                      ],
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "https://developer.xentral.com/reference/problems#token-scopes"
+                          ]
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "scopes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "type",
+                        "title",
+                        "messages"
+                      ],
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "https://api.xentral.biz/problems/generic-validation"
+                          ]
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "messages": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
           }
         }
       },
@@ -59028,7 +59248,7 @@
         ],
         "operationId": "liability.actions.release",
         "summary": "Release liability",
-        "description": "Releases the liability, setting its status to released and enabling write protection",
+        "description": "Releases the liability, setting its status to released and enabling write protection. Where the positions of a liability carry their own G/L account, a liability with a position that has none is refused with 409, since no account can be added after the release.",
         "parameters": [
           {
             "in": "path",
@@ -136567,6 +136787,77 @@
                   "transactionNumber": {
                     "type": "string",
                     "description": "transaction number typically used to identify payment transactions in the originating shop system / platforms (e.g. Shopify, Amazon, etc). This ID is typically used for financial reconciliation of payment transactions with sales orders / invoices in Xentral."
+                  },
+                  "payments": {
+                    "type": "array",
+                    "description": "Payments the customer made at checkout that are not line items. A multi-purpose voucher (gift card) redeemed in the shop is a payment, not a discount. The documents show every payment below the gross total as already paid, followed by the amount due. Requires the voucher redemption as payment to be enabled. Each payment must be above zero and in the currency of the order; with setTotalAmount active, all payments together must not exceed totalGrossAmountFromExternal, which is the order total before vouchers. A payment that cannot be booked, for example because no voucher account is set up, rejects the import before the order is created.",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "type",
+                        "amount"
+                      ],
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "voucher",
+                            "psp"
+                          ],
+                          "description": "voucher: a multi-purpose voucher (gift card) redeemed in the shop, booked to the voucher business account. psp: paid at checkout through a payment service provider; not booked, since the payout is booked when it arrives, but shown on the documents as already paid"
+                        },
+                        "amount": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "amount",
+                            "currency"
+                          ],
+                          "properties": {
+                            "amount": {
+                              "type": "string",
+                              "format": "float",
+                              "example": "10.00"
+                            },
+                            "currency": {
+                              "type": "string",
+                              "example": "EUR"
+                            }
+                          }
+                        },
+                        "code": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 255,
+                          "description": "The voucher code as the shop knows it; the documents print only its last four characters. Required for a voucher issued in Xentral; optional for a gift card of the shop",
+                          "example": "GIFT-ABCD-1234"
+                        },
+                        "method": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 255,
+                          "description": "Required for psp: the payment method as the documents name it",
+                          "example": "Shopify Payments"
+                        },
+                        "transactionId": {
+                          "type": "string",
+                          "pattern": "^[0-9A-Za-z:/._-]{1,255}$",
+                          "maxLength": 255,
+                          "description": "The id of the payment in the shop: letters, digits and `: / . _ -`, up to 255 characters. For a gift card of the shop it is kept on the booking, so the voucher account can be matched with the shop's gift card report",
+                          "example": "gid://shopify/OrderTransaction/1001"
+                        },
+                        "issuer": {
+                          "type": "string",
+                          "enum": [
+                            "salesChannel",
+                            "xentral"
+                          ],
+                          "default": "salesChannel",
+                          "description": "Who issued the voucher. `salesChannel`: a gift card the shop manages, booked to the voucher account set on the project of the order. `xentral`: a voucher issued in Xentral, checked and reduced by Xentral; it needs setTotalAmount to be active, so that all payments together stay within totalGrossAmountFromExternal."
+                        }
+                      }
+                    }
                   },
                   "customerOrderNumber": {
                     "type": "string",
