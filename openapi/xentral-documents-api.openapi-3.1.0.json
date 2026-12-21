@@ -238,6 +238,25 @@
         },
         "type": "object"
       },
+      "AgentHubPayload": {
+        "description": "Passed through unchanged to and from the Agent Hub; its fields are defined by the Agent Hub task API.",
+        "type": "object",
+        "additionalProperties": true
+      },
+      "AgentHubPlannedStepReview": {
+        "description": "An operator's verdict on a planned step.",
+        "required": [
+          "needsReview"
+        ],
+        "properties": {
+          "needsReview": {
+            "description": "`false` confirms the step as ready to run; `true` flags it for review again.",
+            "type": "boolean",
+            "example": false
+          }
+        },
+        "type": "object"
+      },
       "AssignTaxGroupProductRequest": {
         "required": [
           "product"
@@ -12094,10 +12113,19 @@
                 "example": 42
               },
               "taxBreakdown": {
-                "description": "Tax amounts grouped by effective tax rate, ascending. Per rate: taxable net, tax amount (gross - net) and gross - the per-rate tax lines of the document PDF totals block.",
+                "description": "The tax lines of the document PDF totals block. First the VAT entries (`type` `vat`), grouped by effective tax rate, ascending: taxable net, tax amount (gross - net) and gross. Then, for documents with parts exchange tax (Altteilsteuer), one `partsExchange` entry per rate, ascending: its `net` is the base the tax is charged on, which is part of the net of the VAT entries already, so the entries do not add up to the document net or gross. The tax of the document is the sum of all `taxAmount`s.",
                 "type": "array",
                 "items": {
                   "properties": {
+                    "type": {
+                      "description": "`vat` for the tax on the line net, `partsExchange` for the parts exchange tax (Altteilsteuer) charged on a base of its own. Only present while the tax engine of the general ledger (XGL) calculates the documents.",
+                      "type": "string",
+                      "enum": [
+                        "vat",
+                        "partsExchange"
+                      ],
+                      "example": "vat"
+                    },
                     "rate": {
                       "description": "Effective tax rate in percent",
                       "type": "number",
@@ -20916,6 +20944,14 @@
                     "type": "array",
                     "items": {
                       "properties": {
+                        "type": {
+                          "description": "Always `vat`: the tax on the line net. Only present while the tax engine of the general ledger (XGL) calculates the documents.",
+                          "type": "string",
+                          "enum": [
+                            "vat"
+                          ],
+                          "example": "vat"
+                        },
                         "rate": {
                           "description": "Effective tax rate in percent",
                           "type": "number",
@@ -35768,6 +35804,44 @@
         "type": "object"
       }
     },
+    "responses": {
+      "AgentHubUnavailable": {
+        "description": "The Agent Hub cannot be reached on behalf of the user right now. Retry after the seconds in `Retry-After`.",
+        "headers": {
+          "Retry-After": {
+            "description": "Seconds to wait before retrying.",
+            "schema": {
+              "type": "integer",
+              "example": 30
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "properties": {
+                "type": {
+                  "description": "A URI reference that identifies the problem type.",
+                  "type": "string",
+                  "example": "https://api.xentral.biz/problems/service-unavailable"
+                },
+                "title": {
+                  "description": "A short, human-readable summary of the problem type.",
+                  "type": "string",
+                  "example": "Service unavailable."
+                },
+                "detail": {
+                  "description": "A human-readable explanation specific to this occurrence of the problem.",
+                  "type": "string",
+                  "example": "The Agent Hub cannot be reached on behalf of your user right now. Retry the request later."
+                }
+              },
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
     "securitySchemes": {
       "BearerAuth": {
         "type": "http",
@@ -35784,6 +35858,10 @@
     {
       "name": "TaxGroup",
       "description": "Tax groups decide which tax type a product is taxed with per country. Tax groups are held in the XGL general ledger, so they need it set up for the instance."
+    },
+    {
+      "name": "Agent Hub",
+      "description": "Agent Hub"
     },
     {
       "name": "CreditNote",
@@ -72265,7 +72343,7 @@
           "Voucher"
         ],
         "summary": "🔒 Redeem voucher V3",
-        "description": "This endpoint is currently in Beta and available for testing. It may contain bugs, and breaking changes can occur at any time without prior notice. We do not recommend using Beta endpoints in production environments. Should you choose to use it in production, you assume full responsibility for any resulting issues.\n\nThis endpoint requires the following scopes: `voucher:redeem`.\n\nRedeem a voucher on a sales order or an invoice. The voucher is added to the document as a negative line item that carries the voucher code, priced at the net equivalent of the amount for the tax treatment of the voucher, and the amount is taken from the voucher balance. The voucher is then bound to the customer of the document. The response carries the balance that is left. A voucher can be redeemed in several parts, on the same document or on different ones. Besides the scope, the user behind the token needs the permission to edit sales orders or invoices, depending on the document.",
+        "description": "This endpoint is currently in Beta and available for testing. It may contain bugs, and breaking changes can occur at any time without prior notice. We do not recommend using Beta endpoints in production environments. Should you choose to use it in production, you assume full responsibility for any resulting issues.\n\nThis endpoint requires the following scopes: `voucher:redeem`.\n\nRedeem a voucher on a sales order or an invoice. The voucher is added to the document as a negative line item that carries the voucher code, priced at the net equivalent of the amount for the tax treatment of the voucher, and the amount is taken from the voucher balance. The voucher is then bound to the customer of the document. The response carries the balance that is left. A voucher can be redeemed in several parts, on the same document or on different ones. Besides the scope, the user behind the token needs the permission to edit sales orders or invoices, depending on the document. With the feature flag `fac-voucher-redemption-as-payment`, a multi-purpose voucher is booked as a payment on the voucher business account instead: the document keeps its amounts, no line item is added, `redeemedOn.lineItem` is refused and returned as `null`, and a sales order that already has an invoice is refused with 409.",
         "operationId": "POST::api-v3-vouchers-id-actions-redeem",
         "parameters": [
           {
@@ -72288,7 +72366,7 @@
         },
         "responses": {
           "201": {
-            "description": "Redeem a voucher on a sales order or an invoice. The voucher is added to the document as a negative line item that carries the voucher code, priced at the net equivalent of the amount for the tax treatment of the voucher, and the amount is taken from the voucher balance. The voucher is then bound to the customer of the document. The response carries the balance that is left. A voucher can be redeemed in several parts, on the same document or on different ones. Besides the scope, the user behind the token needs the permission to edit sales orders or invoices, depending on the document.",
+            "description": "Redeem a voucher on a sales order or an invoice. The voucher is added to the document as a negative line item that carries the voucher code, priced at the net equivalent of the amount for the tax treatment of the voucher, and the amount is taken from the voucher balance. The voucher is then bound to the customer of the document. The response carries the balance that is left. A voucher can be redeemed in several parts, on the same document or on different ones. Besides the scope, the user behind the token needs the permission to edit sales orders or invoices, depending on the document. With the feature flag `fac-voucher-redemption-as-payment`, a multi-purpose voucher is booked as a payment on the voucher business account instead: the document keeps its amounts, no line item is added, `redeemedOn.lineItem` is refused and returned as `null`, and a sales order that already has an invoice is refused with 409.",
             "content": {
               "application/json": {
                 "schema": {
