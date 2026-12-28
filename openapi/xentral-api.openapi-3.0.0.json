@@ -137011,6 +137011,15 @@
                       "currency": {
                         "type": "string"
                       },
+                      "priceInputMode": {
+                        "type": "string",
+                        "enum": [
+                          "net",
+                          "gross"
+                        ],
+                        "default": "net",
+                        "description": "Whether the prices of the positions, shipping costs and discounts are net or gross. Gross requires the XGL tax engine, which derives the nets, and every position, shipping cost and discount must then carry its gross."
+                      },
                       "costCenter": {
                         "type": "object",
                         "additionalProperties": false,
@@ -137911,6 +137920,7 @@
                   "setTotalAmount": {
                     "type": "object",
                     "nullable": true,
+                    "description": "The gross total the shop charged. Without the XGL tax engine it replaces the calculated total when the two differ by at most maximumDifferenceToCalculatedSum; otherwise auto-shipping is stopped. While the engine calculates sales orders it never replaces the engine's total, with net or gross prices: a difference above maximumDifferenceToCalculatedSum stops auto-shipping.",
                     "properties": {
                       "isActive": {
                         "type": "boolean",
